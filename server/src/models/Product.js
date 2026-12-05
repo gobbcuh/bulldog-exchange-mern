@@ -1,6 +1,26 @@
 
 const mongoose = require("mongoose");
 
+const sizeStockSchema = new mongoose.Schema(
+  {
+    size: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    stock: {
+      type: Number,
+      required: true,
+      min: [0, "Stock cannot be negative"],
+      validate: {
+        validator: Number.isSafeInteger,
+        message: "Stock must be a whole number",
+      },
+    },
+  },
+  { _id: false }
+);
+
 const productSchema = new mongoose.Schema(
   {
     name: {
@@ -65,6 +85,11 @@ const productSchema = new mongoose.Schema(
           : [];
       },
     },
+
+    size_stock: {
+      type: [sizeStockSchema],
+      default: [],
+    },
   },
   {
     timestamps: true,
@@ -80,5 +105,55 @@ const productSchema = new mongoose.Schema(
     },
   }
 );
+
+productSchema.pre("validate", function () {
+  if (!Array.isArray(this.size_stock)) {
+    this.invalidate("size_stock", "Per-size stock must be a list");
+    return;
+  }
+
+  if (this.size_stock.length === 0) {
+    return;
+  }
+
+  if (!this.has_sizes) {
+    this.invalidate(
+      "size_stock",
+      "Per-size stock can only be set for products with sizes"
+    );
+    return;
+  }
+
+  const inventorySizes = this.size_stock.map(
+    (entry) => entry?.size
+  );
+  const uniqueInventorySizes = new Set(inventorySizes);
+
+  if (
+    uniqueInventorySizes.size !== inventorySizes.length ||
+    this.sizes.length !== inventorySizes.length ||
+    !this.sizes.every((size) =>
+      uniqueInventorySizes.has(size)
+    )
+  ) {
+    this.invalidate(
+      "size_stock",
+      "Per-size stock must be provided once for every available size"
+    );
+    return;
+  }
+
+  const totalStock = this.size_stock.reduce(
+    (total, entry) => total + (entry?.stock ?? 0),
+    0
+  );
+
+  if (!Number.isSafeInteger(totalStock)) {
+    this.invalidate("stock", "Total stock exceeds the supported range");
+    return;
+  }
+
+  this.stock = totalStock;
+});
 
 module.exports = mongoose.model("Product", productSchema);

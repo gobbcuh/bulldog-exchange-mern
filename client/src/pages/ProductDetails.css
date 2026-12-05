@@ -135,6 +135,11 @@
   font-weight: 700;
 }
 
+.product-size:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .product-size:focus-visible,
 .product-quantity-controls button:focus-visible,
 .product-add-button:focus-visible {

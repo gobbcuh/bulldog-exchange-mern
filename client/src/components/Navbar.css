@@ -92,6 +92,20 @@
   font-weight: 800;
 }
 
+.navbar-sign-in {
+  padding: 8px 12px;
+  border: 1px solid #40516d;
+  border-radius: 6px;
+  color: #f8fafc !important;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navbar-sign-in:hover {
+  border-color: #facc15;
+  color: #facc15 !important;
+}
+
 @media (max-width: 640px) {
   .navbar {
     padding: 14px 18px;
@@ -100,7 +114,10 @@
   }
 
   .navbar-links {
-    gap: 18px;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 }
 

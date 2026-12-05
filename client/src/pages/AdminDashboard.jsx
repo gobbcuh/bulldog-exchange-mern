@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { fetchProducts } from "../services/products";
 import { fetchAdminOrders } from "../services/adminOrders";
+import { usesSizeInventory } from "../utils/inventory";
 import "./AdminDashboard.css";
 
 const peso = (amount) =>
@@ -47,8 +48,10 @@ function AdminDashboard() {
     };
   }, [token, handleUnauthorized]);
 
-  const lowStock = products.filter(
-    (product) => product.stock <= 5
+  const lowStock = products.filter((product) =>
+    usesSizeInventory(product)
+      ? product.size_stock.some((entry) => entry.stock <= 5)
+      : product.stock <= 5
   );
 
   const recentOrderValue = orders
@@ -134,7 +137,17 @@ function AdminDashboard() {
               {lowStock.map((product) => (
                 <div className="admin-summary-row" key={product.id}>
                   <strong>{product.name}</strong>
-                  <span>{product.stock} left</span>
+                  <span>
+                    {usesSizeInventory(product)
+                      ? product.size_stock
+                          .filter((entry) => entry.stock <= 5)
+                          .map(
+                            (entry) =>
+                              `${entry.size}: ${entry.stock}`
+                          )
+                          .join(" · ")
+                      : `${product.stock} left`}
+                  </span>
                 </div>
               ))}
 

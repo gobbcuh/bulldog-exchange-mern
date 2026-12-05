@@ -3,7 +3,11 @@ import "./About.css";
 
 function About() {
   return (
-    <main className="about-page">
+    <main
+      className="about-page"
+      id="main-content"
+      tabIndex="-1"
+    >
       <div className="about-container">
         <Link className="about-back-link" to="/">
           ← Home

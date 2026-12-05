@@ -196,7 +196,11 @@ function Checkout() {
 
   if (confirmation) {
     return (
-      <section className="checkout-page">
+      <main
+        className="checkout-page"
+        id="main-content"
+        tabIndex="-1"
+      >
         <div className="checkout-confirmation">
           <div
             className="checkout-confirmation-icon"
@@ -227,7 +231,7 @@ function Checkout() {
             </div>
 
             <div className="checkout-confirmation-total">
-              <span>Total Paid on Delivery</span>
+              <span>Amount Due on Delivery</span>
               <strong>
                 ₱{formatPrice(confirmation.total_price)}
               </strong>
@@ -236,18 +240,28 @@ function Checkout() {
 
           <Link
             className="checkout-confirmation-button"
+            to="/orders"
+          >
+            View My Orders
+          </Link>
+          <Link
+            className="checkout-confirmation-secondary"
             to="/shop"
           >
             Continue Shopping
           </Link>
         </div>
-      </section>
+      </main>
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <section className="checkout-page checkout-auth-page">
+      <main
+        className="checkout-page checkout-auth-page"
+        id="main-content"
+        tabIndex="-1"
+      >
         <div className="checkout-auth-layout">
           <div className="checkout-auth-panel">
             <Link className="checkout-auth-back" to="/cart">
@@ -384,22 +398,30 @@ function Checkout() {
             )}
           </aside>
         </div>
-      </section>
+      </main>
     );
   }
 
   if (cart.length === 0 && !activeAttempt && !storageError) {
     return (
-      <section className="checkout-page">
+      <main
+        className="checkout-page"
+        id="main-content"
+        tabIndex="-1"
+      >
         <h1>Checkout</h1>
         <p>Your cart is empty.</p>
         <Link to="/shop">Continue Shopping</Link>
-      </section>
+      </main>
     );
   }
 
   return (
-    <section className="checkout-page">
+    <main
+      className="checkout-page"
+      id="main-content"
+      tabIndex="-1"
+    >
       <Link to="/cart">← Back to Cart</Link>
 
       <h1>Review Your Order</h1>
@@ -491,7 +513,7 @@ function Checkout() {
               : "Place Order"}
         </button>
       </div>
-    </section>
+    </main>
   );
 }
 

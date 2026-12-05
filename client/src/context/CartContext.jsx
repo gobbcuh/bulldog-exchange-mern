@@ -5,6 +5,11 @@ import {
   useEffect,
   useState,
 } from "react";
+import {
+  getStockForSize,
+  getQuantityInCart,
+  usesSizeInventory,
+} from "../utils/inventory";
 
 const CartContext = createContext(null);
 
@@ -63,18 +68,41 @@ export function CartProvider({ children }) {
       };
     }
 
-    const stock = Number(product.stock);
+    const hasSizes =
+      product.has_sizes &&
+      Array.isArray(product.sizes) &&
+      product.sizes.length > 0;
+
+    if (
+      (hasSizes && !product.sizes.includes(size)) ||
+      (!hasSizes && size)
+    ) {
+      return {
+        success: false,
+        message: hasSizes
+          ? "Choose a valid size before adding this item."
+          : "This product does not require a size.",
+      };
+    }
+
+    const sizeSpecific = usesSizeInventory(product);
+    const stock = getStockForSize(product, size);
 
     if (!Number.isInteger(stock) || stock <= 0) {
       return {
         success: false,
-        message: "This product is out of stock.",
+        message: sizeSpecific
+          ? `Size ${size} is out of stock.`
+          : "This product is out of stock.",
       };
     }
 
-    const existingQuantity = cart
-      .filter((item) => item.productId === product.id)
-      .reduce((total, item) => total + item.quantity, 0);
+    const existingQuantity = getQuantityInCart(
+      cart,
+      product.id,
+      size,
+      sizeSpecific
+    );
 
     const availableQuantity = Math.max(
       0,
@@ -134,7 +162,12 @@ export function CartProvider({ children }) {
   }
 
   
-  function updateQuantity(cartKey, newQuantity, stock) {
+  function updateQuantity(
+    cartKey,
+    newQuantity,
+    stock,
+    sizeSpecific = false
+  ) {
     if (!Number.isInteger(newQuantity)) {
       return {
         success: false,
@@ -163,6 +196,7 @@ export function CartProvider({ children }) {
       .filter(
         (item) =>
           item.productId === existing.productId &&
+          (!sizeSpecific || item.size === existing.size) &&
           item.cartKey !== cartKey
       )
       .reduce(

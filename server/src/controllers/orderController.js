@@ -123,10 +123,16 @@ async function createOrder(req, res) {
 
     seenVariants.add(variantKey);
 
-    quantitiesByProduct.set(
-      productId,
-      (quantitiesByProduct.get(productId) ?? 0) + item.quantity
+    const productQuantities = quantitiesByProduct.get(productId) ?? {
+      total: 0,
+      bySize: new Map(),
+    };
+    productQuantities.total += item.quantity;
+    productQuantities.bySize.set(
+      size,
+      (productQuantities.bySize.get(size) ?? 0) + item.quantity
     );
+    quantitiesByProduct.set(productId, productQuantities);
   }
 
   const requestHash = createRequestHash(items, paymentMethod);
@@ -174,10 +180,10 @@ async function createOrder(req, res) {
       const orderItems = [];
       let totalCents = 0;
 
-      // Validate and deduct inventory once per product.
+      // Validate and deduct inventory once per product or size.
       const productsById = new Map();
 
-      for (const [productId, totalQuantity] of quantitiesByProduct) {
+      for (const [productId, quantities] of quantitiesByProduct) {
         const product = await Product.findById(productId).session(session);
 
         if (!product) {
@@ -187,30 +193,84 @@ async function createOrder(req, res) {
           );
         }
 
-        if (product.stock < totalQuantity) {
-          throw new CheckoutError(
-            `Not enough stock for ${product.name}`
-          );
+        for (const [size] of quantities.bySize) {
+          if (product.has_sizes) {
+            if (!size || !product.sizes.includes(size)) {
+              throw new CheckoutError(
+                `Invalid size selected for ${product.name}`
+              );
+            }
+          } else if (size !== null) {
+            throw new CheckoutError(
+              `${product.name} does not require a size`
+            );
+          }
         }
 
-        const updatedProduct = await Product.findOneAndUpdate(
-          {
-            _id: product._id,
-            stock: { $gte: totalQuantity },
-          },
-          {
-            $inc: { stock: -totalQuantity },
-          },
-          {
-            new: true,
-            session,
-          }
-        );
+        const hasSizeStock =
+          product.has_sizes && product.size_stock.length > 0;
 
-        if (!updatedProduct) {
-          throw new CheckoutError(
-            `Not enough stock for ${product.name}`
+        if (hasSizeStock) {
+          for (const [size, quantity] of quantities.bySize) {
+            const sizeStock = product.size_stock.find(
+              (entry) => entry.size === size
+            )?.stock;
+
+            if (sizeStock === undefined || sizeStock < quantity) {
+              throw new CheckoutError(
+                `Not enough stock for ${product.name} (size ${size})`
+              );
+            }
+
+            const result = await Product.updateOne(
+              {
+                _id: product._id,
+                stock: { $gte: quantity },
+                size_stock: {
+                  $elemMatch: {
+                    size,
+                    stock: { $gte: quantity },
+                  },
+                },
+              },
+              {
+                $inc: {
+                  stock: -quantity,
+                  "size_stock.$.stock": -quantity,
+                },
+              },
+              { session }
+            );
+
+            if (result.matchedCount !== 1) {
+              throw new CheckoutError(
+                `Not enough stock for ${product.name} (size ${size})`
+              );
+            }
+          }
+        } else {
+          if (product.stock < quantities.total) {
+            throw new CheckoutError(
+              `Not enough stock for ${product.name}`
+            );
+          }
+
+          const result = await Product.updateOne(
+            {
+              _id: product._id,
+              stock: { $gte: quantities.total },
+            },
+            {
+              $inc: { stock: -quantities.total },
+            },
+            { session }
           );
+
+          if (result.matchedCount !== 1) {
+            throw new CheckoutError(
+              `Not enough stock for ${product.name}`
+            );
+          }
         }
 
         productsById.set(productId, product);
@@ -433,15 +493,41 @@ async function cancelOrder(req, res) {
       }
 
       for (const item of order.items) {
+        const product = await Product.findById(
+          item.product_id
+        ).session(session);
+
+        if (!product) {
+          throw new Error(
+            "Cannot restore inventory for a missing product"
+          );
+        }
+
+        const hasSizeStock =
+          product.has_sizes && product.size_stock.length > 0;
+        const filter = hasSizeStock
+          ? {
+              _id: item.product_id,
+              size_stock: {
+                $elemMatch: { size: item.size },
+              },
+            }
+          : { _id: item.product_id };
+        const increments = hasSizeStock
+          ? {
+              stock: item.quantity,
+              "size_stock.$.stock": item.quantity,
+            }
+          : { stock: item.quantity };
         const result = await Product.updateOne(
-          { _id: item.product_id },
-          { $inc: { stock: item.quantity } },
+          filter,
+          { $inc: increments },
           { session }
         );
 
         if (result.matchedCount !== 1) {
           throw new Error(
-            "Cannot restore inventory for a missing product"
+            `Cannot restore inventory for ${product.name} (size ${item.size ?? "standard"})`
           );
         }
       }

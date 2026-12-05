@@ -35,3 +35,13 @@ export async function createOrder(request, cart, idempotencyKey) {
 
   return result;
 }
+
+export async function fetchMyOrders(request) {
+  const result = await request("/orders/my");
+
+  if (!Array.isArray(result)) {
+    throw new Error("The server returned an invalid order list.");
+  }
+
+  return result;
+}

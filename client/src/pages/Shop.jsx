@@ -8,6 +8,7 @@ function Shop() {
   const [products, setProducts] = useState([]);
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("default");
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -57,6 +58,7 @@ function Shop() {
   }, []);
 
   const filteredProducts = useMemo(() => {
+    const search = searchTerm.trim().toLocaleLowerCase();
     const result =
       category === "All"
         ? [...products]
@@ -64,39 +66,69 @@ function Shop() {
             (product) => product.category === category
           );
 
+    const matchingProducts = search
+      ? result.filter((product) =>
+          [
+            product.name,
+            product.category,
+            product.description,
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLocaleLowerCase()
+            .includes(search)
+        )
+      : result;
+
     if (sort === "price-asc") {
-      result.sort((a, b) => a.price - b.price);
+      matchingProducts.sort((a, b) => a.price - b.price);
     }
 
     if (sort === "price-desc") {
-      result.sort((a, b) => b.price - a.price);
+      matchingProducts.sort((a, b) => b.price - a.price);
     }
 
-    return result;
-  }, [products, category, sort]);
+    return matchingProducts;
+  }, [products, category, sort, searchTerm]);
 
   return (
-    <div className="shop-page">
+    <main
+      className="shop-page"
+      id="main-content"
+      tabIndex="-1"
+    >
       <header className="shop-header">
         <div className="shop-container">
           <h1>
             Shop <span>{category}</span>
           </h1>
-          <p>
-            {filteredProducts.length}{" "}
-            {filteredProducts.length === 1
-              ? "product"
-              : "products"}{" "}
-            available
+          <p
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            {loading
+              ? "Loading products..."
+              : error
+                ? "The catalog is unavailable."
+                : `${filteredProducts.length} ${
+                    filteredProducts.length === 1
+                      ? "product"
+                      : "products"
+                  } available`}
           </p>
         </div>
       </header>
 
-      <section className="shop-container shop-content">
+      <section
+        className="shop-container shop-content"
+        aria-busy={loading}
+      >
         <div className="shop-filters">
           <div
             className="shop-categories"
-            aria-label="Product categories"
+            role="group"
+            aria-label="Filter by category"
           >
             {categories.map((item) => (
               <button
@@ -116,12 +148,26 @@ function Shop() {
           </div>
 
           <div className="shop-toolbar">
+            <label htmlFor="shop-search">
+              Search products
+            </label>
+            <input
+              id="shop-search"
+              type="search"
+              value={searchTerm}
+              onChange={(event) =>
+                setSearchTerm(event.target.value)
+              }
+              placeholder="Name, category, or description"
+            />
+
             <label htmlFor="shop-sort">
-              Filters:
+              Sort by
             </label>
 
             <select
               id="shop-sort"
+              aria-label="Sort products"
               value={sort}
               onChange={(event) =>
                 setSort(event.target.value)
@@ -138,16 +184,18 @@ function Shop() {
               </option>
             </select>
 
-            <span className="shop-showing-count">
-              Showing {filteredProducts.length}{" "}
-              {filteredProducts.length === 1
-                ? "item"
-                : "items"}
+            <span
+              className="shop-showing-count"
+            >
+              {!loading &&
+                `Showing ${filteredProducts.length} ${
+                    filteredProducts.length === 1
+                      ? "item"
+                      : "items"
+                  }`}
             </span>
           </div>
         </div>
-
-        {loading && <p>Loading products...</p>}
 
         {error && (
           <p role="alert">
@@ -161,8 +209,19 @@ function Shop() {
             <div className="shop-empty">
               <h2>No products found</h2>
               <p>
-                Try selecting a different category.
+                {searchTerm.trim()
+                  ? `No results for “${searchTerm.trim()}”. Try another search or category.`
+                  : "Try selecting a different category or changing your search."}
               </p>
+              {searchTerm && (
+                <button
+                  type="button"
+                  className="shop-clear-search"
+                  onClick={() => setSearchTerm("")}
+                >
+                  Clear search
+                </button>
+              )}
             </div>
           )}
 
@@ -179,7 +238,7 @@ function Shop() {
             </div>
           )}
       </section>
-    </div>
+    </main>
   );
 }
 

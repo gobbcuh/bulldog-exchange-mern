@@ -6,16 +6,18 @@ import "./Register.css";
 function Register() {
   const location = useLocation();
   const navigate = useNavigate();
-  const returnTo =
-    location.state?.returnTo === "/checkout"
-      ? "/checkout"
-      : undefined;
+  const returnTo = ["/checkout", "/orders"].includes(
+    location.state?.returnTo
+  )
+    ? location.state.returnTo
+    : undefined;
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [campus, setCampus] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPasswords, setShowPasswords] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -62,7 +64,11 @@ function Register() {
   }
 
   return (
-    <main className="register-page">
+    <main
+      className="register-page"
+      id="main-content"
+      tabIndex="-1"
+    >
       <div className="register-container">
         <header className="register-heading">
           <h1>CREATE YOUR ACCOUNT</h1>
@@ -124,21 +130,39 @@ function Register() {
 
           <div className="register-field">
             <label htmlFor="register-password">Password</label>
-            <input
-              id="register-password"
-              type="password"
-              autoComplete="new-password"
-              minLength={12}
-              maxLength={128}
-              required
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                setError("");
-              }}
-              disabled={loading}
-              aria-describedby="register-password-hint"
-            />
+            <div className="password-input-control">
+              <input
+                id="register-password"
+                type={showPasswords ? "text" : "password"}
+                autoComplete="new-password"
+                minLength={12}
+                maxLength={128}
+                required
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setError("");
+                }}
+                disabled={loading}
+                aria-describedby="register-password-hint"
+              />
+              <button
+                type="button"
+                className="password-visibility-toggle"
+                aria-label={
+                  showPasswords
+                    ? "Hide passwords"
+                    : "Show passwords"
+                }
+                aria-pressed={showPasswords}
+                onClick={() =>
+                  setShowPasswords((visible) => !visible)
+                }
+                disabled={loading}
+              >
+                {showPasswords ? "Hide" : "Show"}
+              </button>
+            </div>
             <small id="register-password-hint">
               Use 12 to 128 characters.
             </small>
@@ -148,24 +172,38 @@ function Register() {
             <label htmlFor="register-confirm-password">
               Confirm password
             </label>
-            <input
-              id="register-confirm-password"
-              type="password"
-              autoComplete="new-password"
-              minLength={12}
-              maxLength={128}
-              required
-              value={confirmPassword}
-              onChange={(event) => {
-                setConfirmPassword(event.target.value);
-                setError("");
-              }}
-              disabled={loading}
-            />
+            <div className="password-input-control">
+              <input
+                id="register-confirm-password"
+                type={showPasswords ? "text" : "password"}
+                autoComplete="new-password"
+                minLength={12}
+                maxLength={128}
+                required
+                value={confirmPassword}
+                onChange={(event) => {
+                  setConfirmPassword(event.target.value);
+                  setError("");
+                }}
+                disabled={loading}
+                aria-invalid={
+                  error === "Passwords do not match."
+                }
+                aria-describedby={
+                  error === "Passwords do not match."
+                    ? "register-error"
+                    : undefined
+                }
+              />
+            </div>
           </div>
 
           {error && (
-            <p className="register-error" role="alert">
+            <p
+              id="register-error"
+              className="register-error"
+              role="alert"
+            >
               {error}
             </p>
           )}

@@ -26,7 +26,7 @@ function Home() {
   }, []);
 
   return (
-    <>
+    <main id="main-content" tabIndex="-1">
       <section className="home-hero">
         <img
           className="home-hero-image"
@@ -85,7 +85,7 @@ function Home() {
         </div>
         )}
       </section>
-    </>
+    </main>
   );
 }
 

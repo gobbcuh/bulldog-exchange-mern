@@ -12,6 +12,7 @@ const allowedFields = [
   "description",
   "has_sizes",
   "sizes",
+  "size_stock",
 ];
 
 function pickProductFields(body) {
@@ -128,14 +129,7 @@ async function updateProduct(req, res) {
       });
     }
 
-    const product = await Product.findByIdAndUpdate(
-      req.params.id,
-      data,
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+    const product = await Product.findById(req.params.id);
 
     if (!product) {
       return res.status(404).json({
@@ -143,6 +137,9 @@ async function updateProduct(req, res) {
         message: "Product not found",
       });
     }
+
+    product.set(data);
+    await product.save();
 
     return res.status(200).json({
       success: true,

@@ -1,8 +1,13 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { fetchProductById } from "../services/products";
+import {
+  getQuantityInCart,
+  getStockForSize,
+  usesSizeInventory,
+} from "../utils/inventory";
 import "./Cart.css";
 
 const formatPrice = (value) =>
@@ -23,6 +28,7 @@ function Cart() {
 
   const [showClearConfirmation, setShowClearConfirmation] =
     useState(false);
+  const clearCartDialogRef = useRef(null);
 
   const [stockByProduct, setStockByProduct] = useState({});
   const [stockLoading, setStockLoading] = useState(true);
@@ -36,6 +42,14 @@ function Cart() {
   ];
 
   const productIdsKey = productIds.slice().sort().join(",");
+
+  useEffect(() => {
+    const dialog = clearCartDialogRef.current;
+
+    if (showClearConfirmation && dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }, [showClearConfirmation]);
 
   useEffect(() => {
     let active = true;
@@ -61,13 +75,13 @@ function Cart() {
 
             return {
               productId,
-              stock: Number(product.stock),
+              product,
               error: "",
             };
           } catch (error) {
             return {
               productId,
-              stock: null,
+              product: null,
               error:
                 error.message ||
                 "Could not check product stock.",
@@ -85,10 +99,13 @@ function Cart() {
 
       for (const result of results) {
         if (
-          Number.isInteger(result.stock) &&
-          result.stock >= 0
+          result.product &&
+          Number.isSafeInteger(
+            Number(result.product.stock)
+          ) &&
+          Number(result.product.stock) >= 0
         ) {
-          nextStock[result.productId] = result.stock;
+          nextStock[result.productId] = result.product;
         } else {
           nextErrors[result.productId] =
             result.error || "Stock is unavailable.";
@@ -147,7 +164,7 @@ function Cart() {
         item.productId
       );
 
-      const stock = Number(product.stock);
+      const stock = getStockForSize(product, item.size);
 
       if (!Number.isInteger(stock) || stock < 0) {
         throw new Error("Product stock is unavailable.");
@@ -155,7 +172,7 @@ function Cart() {
 
       setStockByProduct((current) => ({
         ...current,
-        [item.productId]: stock,
+        [item.productId]: product,
       }));
 
       setStockErrors((current) => {
@@ -167,7 +184,8 @@ function Cart() {
       const result = updateQuantity(
         item.cartKey,
         newQuantity,
-        stock
+        stock,
+        usesSizeInventory(product)
       );
 
       if (!result.success) {
@@ -188,7 +206,11 @@ function Cart() {
   }
 
   return (
-    <main className="cart-page">
+    <main
+      className="cart-page"
+      id="main-content"
+      tabIndex="-1"
+    >
       <div className="cart-container">
         <div className="cart-heading">
           <Link to="/shop" className="cart-back-link">
@@ -243,20 +265,19 @@ function Cart() {
               </div>
 
               {cart.map((item) => {
-                const stock =
+                const product =
                   stockByProduct[item.productId];
-
-                const totalForProduct = cart
-                  .filter(
-                    (cartItem) =>
-                      cartItem.productId ===
-                      item.productId
-                  )
-                  .reduce(
-                    (total, cartItem) =>
-                      total + cartItem.quantity,
-                    0
-                  );
+                const sizeSpecific =
+                  usesSizeInventory(product);
+                const stock = product
+                  ? getStockForSize(product, item.size)
+                  : null;
+                const totalForProduct = getQuantityInCart(
+                  cart,
+                  item.productId,
+                  item.size,
+                  sizeSpecific
+                );
 
                 const stockKnown =
                   Number.isInteger(stock);
@@ -367,8 +388,11 @@ function Cart() {
                             role="alert"
                           >
                             Your cart contains{" "}
-                            {totalForProduct} units of
-                            this product, but only{" "}
+                            {totalForProduct} units
+                            {sizeSpecific
+                              ? ` of size ${item.size}`
+                              : " of this product"}
+                            , but only{" "}
                             {stock} are currently
                             available.
                           </p>
@@ -470,51 +494,44 @@ function Cart() {
         )}
 
         {showClearConfirmation && (
-          <div
-            className="cart-modal-backdrop"
-            onClick={() =>
+          <dialog
+            ref={clearCartDialogRef}
+            className="cart-modal"
+            aria-labelledby="clear-cart-title"
+            onClose={() =>
               setShowClearConfirmation(false)
             }
           >
-            <div
-              className="cart-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="clear-cart-title"
-              onClick={(event) =>
-                event.stopPropagation()
-              }
-            >
-              <h2 id="clear-cart-title">
-                Clear your cart?
-              </h2>
+            <h2 id="clear-cart-title">
+              Clear your cart?
+            </h2>
 
-              <p>
-                This will remove all items from your
-                shopping cart.
-              </p>
+            <p>
+              This will remove all items from your
+              shopping cart.
+            </p>
 
-              <div className="cart-modal-actions">
-                <button
-                  type="button"
-                  className="cart-modal-cancel"
-                  onClick={() =>
-                    setShowClearConfirmation(false)
-                  }
-                >
-                  Keep Items
-                </button>
+            <div className="cart-modal-actions">
+              <button
+                type="button"
+                className="cart-modal-cancel"
+                autoFocus
+                onClick={() =>
+                  setShowClearConfirmation(false)
+                }
+              >
+                Keep Items
+              </button>
 
-                <button
-                  type="button"
-                  className="cart-modal-confirm"
-                  onClick={handleClearCart}
-                >
-                  Clear Cart
-                </button>
-              </div>
+              <button
+                type="button"
+                className="cart-modal-confirm"
+                onClick={handleClearCart}
+              >
+                Clear Cart
+              </button>
             </div>
-          </div>
+          </dialog>
         )}
       </div>
     </main>

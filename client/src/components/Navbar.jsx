@@ -59,6 +59,17 @@ function Navbar() {
             ABOUT
           </NavLink>
 
+          {user?.role === "user" && (
+            <NavLink
+              to="/orders"
+              className={({ isActive }) =>
+                isActive ? "active" : ""
+              }
+            >
+              ORDERS
+            </NavLink>
+          )}
+
           <NavLink
             className={({ isActive }) =>
               isActive ? "cart-link active" : "cart-link"
@@ -94,6 +105,7 @@ function Navbar() {
                 className="profile-avatar"
                 title={user?.name || "Signed-in user"}
                 aria-label={`Signed in as ${user?.name || "user"}`}
+                role="img"
               >
                 {initial}
               </span>
@@ -108,11 +120,10 @@ function Navbar() {
             </div>
           ) : (
             <Link
-              className="profile-avatar"
+              className="navbar-sign-in"
               to="/login"
-              aria-label="Login"
             >
-              D
+              Sign in
             </Link>
           )}
         </div>

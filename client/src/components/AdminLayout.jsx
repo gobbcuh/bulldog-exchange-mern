@@ -44,7 +44,11 @@ function AdminLayout() {
         </div>
       </aside>
 
-      <main className="admin-main">
+      <main
+        className="admin-main"
+        id="main-content"
+        tabIndex="-1"
+      >
         <Outlet />
       </main>
     </div>

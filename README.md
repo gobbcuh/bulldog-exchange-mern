@@ -81,14 +81,16 @@ To create an administrator, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `server/.e
 node scripts/createAdmin.js
 ```
 
-The script creates one admin account and will not overwrite an existing account with that email. Regular registration always creates a customer account, not an administrator. The API has a registration endpoint (`POST /api/register`), but the current client does not yet include a registration page; the “Sign Up” link points to `/register`, which is not currently routed.
+The script creates one admin account and will not overwrite an existing account with that email. Regular registration always creates a customer account, not an administrator. Customers can register at `/register` and review their orders at `/orders`.
 
 ## Main functionality
 
 - Browse products and view product details.
 - Store cart items in the browser's local storage.
-- Sign in with an API-issued token.
+- Register and sign in with an API-issued token.
 - Place cash-on-delivery orders; the server validates current prices and stock and updates inventory.
+- Review order status and purchase details from the customer order history.
+- Track stock separately for each size when size counts are configured; existing sized products keep their current shared total until those counts are entered.
 - Administer products and order progress from the admin pages.
 
 ## API overview

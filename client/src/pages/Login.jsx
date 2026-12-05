@@ -20,8 +20,12 @@ function Login() {
   ].includes(returnTo)
     ? returnTo
     : "/admin";
+  const customerReturnTo = ["/checkout", "/orders"].includes(returnTo)
+    ? returnTo
+    : "/shop";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -53,12 +57,7 @@ function Login() {
       if (data.user.role === "admin") {
         navigate(adminReturnTo, { replace: true });
       } else {
-        navigate(
-          location.state?.returnTo === "/checkout"
-            ? "/checkout"
-            : "/shop",
-          { replace: true }
-        );
+        navigate(customerReturnTo, { replace: true });
       }
     } catch (err) {
       setError(
@@ -72,7 +71,11 @@ function Login() {
   }
 
   return (
-    <div className="login-page">
+    <main
+      className="login-page"
+      id="main-content"
+      tabIndex="-1"
+    >
       <div className="login-container">
         <div className="login-heading">
           <h1>WELCOME BACK</h1>
@@ -106,6 +109,7 @@ function Login() {
                 setError("");
               }}
               disabled={loading}
+              aria-describedby={error ? "login-error" : undefined}
             />
           </div>
 
@@ -114,23 +118,41 @@ function Login() {
               Password
             </label>
 
-            <input
-              id="login-password"
-              type="password"
-              placeholder="••••••••"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                setError("");
-              }}
-              disabled={loading}
-            />
+            <div className="password-input-control">
+              <input
+                id="login-password"
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setError("");
+                }}
+                disabled={loading}
+                aria-describedby={error ? "login-error" : undefined}
+              />
+              <button
+                type="button"
+                className="password-visibility-toggle"
+                aria-label={
+                  showPassword ? "Hide password" : "Show password"
+                }
+                aria-pressed={showPassword}
+                onClick={() =>
+                  setShowPassword((visible) => !visible)
+                }
+                disabled={loading}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
           </div>
 
           {error && (
             <p
+              id="login-error"
               className="login-error"
               role="alert"
             >
@@ -151,7 +173,7 @@ function Login() {
             <Link
               to="/register"
               state={
-                returnTo === "/checkout"
+                ["/checkout", "/orders"].includes(returnTo)
                   ? { returnTo }
                   : undefined
               }
@@ -161,7 +183,7 @@ function Login() {
           </p>
         </form>
       </div>
-    </div>
+    </main>
   );
 }
 

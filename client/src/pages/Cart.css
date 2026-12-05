@@ -311,23 +311,19 @@
   background: #f3bb00;
 }
 
-.cart-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(0, 0, 0, 0.7);
-}
-
 .cart-modal {
-  width: min(100%, 440px);
+  width: min(440px, calc(100% - 32px));
+  max-width: calc(100% - 32px);
+  margin: auto;
   padding: 32px;
   background: #182237;
   border: 1px solid #303d56;
   border-radius: 14px;
+  color: #f5f7fc;
+}
+
+.cart-modal::backdrop {
+  background: rgba(0, 0, 0, 0.7);
 }
 
 .cart-modal h2 {

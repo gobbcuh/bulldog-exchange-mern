@@ -10,6 +10,14 @@ import {
 } from "../services/products";
 import "./AdminProducts.css";
 
+const DEFAULT_CATEGORIES = [
+  "Accessories",
+  "Apparel",
+  "Drinkware",
+  "Stationery",
+];
+const ADD_CATEGORY_OPTION = "__add_category__";
+
 const emptyForm = {
   name: "",
   category: "",
@@ -19,6 +27,7 @@ const emptyForm = {
   description: "",
   has_sizes: false,
   sizes: "",
+  size_stock: {},
 };
 
 const formatPrice = (price) =>
@@ -45,6 +54,8 @@ function AdminProducts() {
 
   const [products, setProducts] = useState([]);
   const [form, setForm] = useState(emptyForm);
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [newCategory, setNewCategory] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -79,6 +90,8 @@ function AdminProducts() {
 
   function startEditing(product) {
     setEditingId(product.id);
+    setAddingCategory(false);
+    setNewCategory("");
     setForm({
       name: product.name,
       category: product.category,
@@ -88,6 +101,12 @@ function AdminProducts() {
       description: product.description || "",
       has_sizes: Boolean(product.has_sizes),
       sizes: (product.sizes || []).join(", "),
+      size_stock: Object.fromEntries(
+        (product.size_stock || []).map((entry) => [
+          entry.size,
+          String(entry.stock),
+        ])
+      ),
     });
     setError("");
     setNotice("");
@@ -96,6 +115,8 @@ function AdminProducts() {
 
   function resetForm() {
     setEditingId(null);
+    setAddingCategory(false);
+    setNewCategory("");
     setForm({ ...emptyForm });
   }
 
@@ -108,20 +129,64 @@ function AdminProducts() {
     setError("");
     setNotice("");
 
+    const sizes = form.has_sizes
+      ? form.sizes
+          .split(",")
+          .map((size) => size.trim())
+          .filter(Boolean)
+      : [];
+    const sizeStockEntries = sizes.map((size) => ({
+      size,
+      stock:
+        form.size_stock[size] === undefined ||
+        form.size_stock[size] === ""
+          ? null
+          : Number(form.size_stock[size]),
+    }));
+    const hasAnySizeStock = sizeStockEntries.some(
+      (entry) => entry.stock !== null
+    );
+    const hasAllSizeStock =
+      sizeStockEntries.length > 0 &&
+      sizeStockEntries.every(
+        (entry) =>
+          Number.isSafeInteger(entry.stock) &&
+          entry.stock >= 0
+      );
+    const editingProduct = products.find(
+      (product) => product.id === editingId
+    );
+    const keepsLegacyStock =
+      Boolean(
+        form.has_sizes &&
+          editingProduct?.has_sizes &&
+          editingProduct.size_stock?.length === 0 &&
+          !hasAnySizeStock
+      );
+    const totalSizeStock = hasAllSizeStock
+      ? sizeStockEntries.reduce(
+          (total, entry) => total + entry.stock,
+          0
+        )
+      : null;
+
     const data = {
       name: form.name.trim(),
-      category: form.category.trim(),
+      category: addingCategory
+        ? newCategory.trim()
+        : form.category.trim(),
       price: Number(form.price),
-      stock: Number(form.stock),
+      stock: form.has_sizes && hasAllSizeStock
+        ? totalSizeStock
+        : Number(form.stock),
       image: form.image.trim(),
       description: form.description.trim(),
       has_sizes: form.has_sizes,
-      sizes: form.has_sizes
-        ? form.sizes
-            .split(",")
-            .map((size) => size.trim())
-            .filter(Boolean)
-        : [],
+      sizes,
+      size_stock:
+        form.has_sizes && hasAllSizeStock
+          ? sizeStockEntries
+          : [],
     };
 
     try {
@@ -129,15 +194,24 @@ function AdminProducts() {
         !data.name ||
         !data.category ||
         form.price.trim() === "" ||
-        form.stock.trim() === "" ||
         !Number.isFinite(data.price) ||
         data.price < 0 ||
-        !Number.isSafeInteger(data.stock) ||
-        data.stock < 0 ||
-        (data.has_sizes && data.sizes.length === 0)
+        (!data.has_sizes &&
+          (form.stock.trim() === "" ||
+            !Number.isSafeInteger(data.stock) ||
+            data.stock < 0)) ||
+        (keepsLegacyStock &&
+          (form.stock.trim() === "" ||
+            !Number.isSafeInteger(data.stock) ||
+            data.stock < 0)) ||
+        (data.has_sizes &&
+          (data.sizes.length === 0 ||
+            new Set(data.sizes).size !== data.sizes.length ||
+            (!hasAllSizeStock && !keepsLegacyStock))) ||
+        (hasAllSizeStock && !Number.isSafeInteger(totalSizeStock))
       ) {
         throw new Error(
-          "Please enter valid product details."
+          "Enter valid product details and a whole-number stock count for every size."
         );
       }
 
@@ -218,6 +292,58 @@ function AdminProducts() {
     }
   }
 
+  const formSizes = form.has_sizes
+    ? form.sizes
+        .split(",")
+        .map((size) => size.trim())
+        .filter(Boolean)
+    : [];
+  const hasEnteredSizeStock = formSizes.some(
+    (size) =>
+      form.size_stock[size] !== undefined &&
+      form.size_stock[size] !== ""
+  );
+  const hasAllSizeStock =
+    formSizes.length > 0 &&
+    formSizes.every((size) => {
+      const value = form.size_stock[size];
+      return (
+        value !== undefined &&
+        value !== "" &&
+        Number.isSafeInteger(Number(value)) &&
+        Number(value) >= 0
+      );
+    });
+  const totalSizeStock = hasAllSizeStock
+    ? formSizes.reduce(
+        (total, size) =>
+          total + Number(form.size_stock[size]),
+        0
+      )
+    : null;
+  const currentEditingProduct = products.find(
+    (product) => product.id === editingId
+  );
+  const categoryOptions = [
+    ...new Set([
+      ...DEFAULT_CATEGORIES,
+      ...products
+        .map((product) => product.category)
+        .filter(
+          (category) =>
+            typeof category === "string" &&
+            category.trim().length > 0
+        ),
+    ]),
+  ].sort((first, second) => first.localeCompare(second));
+  const keepsLegacyStock =
+    Boolean(
+      form.has_sizes &&
+        currentEditingProduct?.has_sizes &&
+        currentEditingProduct.size_stock?.length === 0 &&
+        !hasEnteredSizeStock
+    );
+
   return (
     <section className="admin-products-page">
       <div className="admin-products-container">
@@ -270,15 +396,55 @@ function AdminProducts() {
 
             <label>
               Category
-              <input
+              <select
                 required
-                value={form.category}
-                onChange={(e) =>
-                  updateField("category", e.target.value)
+                value={
+                  addingCategory
+                    ? ADD_CATEGORY_OPTION
+                    : form.category
                 }
-                placeholder="e.g. Apparel"
-              />
+                onChange={(event) => {
+                  if (event.target.value === ADD_CATEGORY_OPTION) {
+                    setAddingCategory(true);
+                    setNewCategory("");
+                    updateField("category", "");
+                    return;
+                  }
+
+                  setAddingCategory(false);
+                  setNewCategory("");
+                  updateField("category", event.target.value);
+                }}
+              >
+                <option value="" disabled>
+                  Select a category
+                </option>
+                {categoryOptions.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+                <option value={ADD_CATEGORY_OPTION}>
+                  Add a new category…
+                </option>
+              </select>
             </label>
+
+            {addingCategory && (
+              <label>
+                New category name
+                <input
+                  required
+                  maxLength={50}
+                  autoFocus
+                  value={newCategory}
+                  onChange={(event) =>
+                    setNewCategory(event.target.value)
+                  }
+                  placeholder="e.g. Accessories"
+                />
+              </label>
+            )}
 
             <div className="admin-form-row">
               <label>
@@ -295,19 +461,21 @@ function AdminProducts() {
                 />
               </label>
 
-              <label>
-                Stock
-                <input
-                  required
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={form.stock}
-                  onChange={(e) =>
-                    updateField("stock", e.target.value)
-                  }
-                />
-              </label>
+              {!form.has_sizes && (
+                <label>
+                  Stock
+                  <input
+                    required
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={form.stock}
+                    onChange={(e) =>
+                      updateField("stock", e.target.value)
+                    }
+                  />
+                </label>
+              )}
             </div>
 
             <label>
@@ -356,17 +524,65 @@ function AdminProducts() {
             </label>
 
             {form.has_sizes && (
-              <label>
-                Available Sizes
-                <input
-                  required
-                  value={form.sizes}
-                  onChange={(e) =>
-                    updateField("sizes", e.target.value)
-                  }
-                  placeholder="S, M, L, XL"
-                />
-              </label>
+              <>
+                <label>
+                  Available Sizes
+                  <input
+                    required
+                    value={form.sizes}
+                    onChange={(e) =>
+                      updateField("sizes", e.target.value)
+                    }
+                    placeholder="S, M, L, XL"
+                  />
+                </label>
+
+                <fieldset className="admin-size-stock">
+                  <legend>Stock by size</legend>
+                  {formSizes.map((size) => (
+                    <label key={size}>
+                      {size}
+                      <input
+                        required={!keepsLegacyStock}
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={form.size_stock[size] ?? ""}
+                        onChange={(event) =>
+                          setForm((current) => ({
+                            ...current,
+                            size_stock: {
+                              ...current.size_stock,
+                              [size]: event.target.value,
+                            },
+                          }))
+                        }
+                        aria-label={`Stock for size ${size}`}
+                      />
+                    </label>
+                  ))}
+                </fieldset>
+
+                {keepsLegacyStock ? (
+                  <p
+                    className="admin-inventory-note"
+                    role="note"
+                  >
+                    Current shared stock ({form.stock})
+                    remains active until you enter a stock
+                    count for every size.
+                  </p>
+                ) : (
+                  hasAllSizeStock && (
+                    <p
+                      className="admin-inventory-note"
+                      role="status"
+                    >
+                      Total stock: {totalSizeStock}
+                    </p>
+                  )
+                )}
+              </>
             )}
 
             <div className="admin-form-actions">
@@ -426,7 +642,16 @@ function AdminProducts() {
                         <p>
                           ₱{formatPrice(product.price)}
                           {" · "}
-                          Stock: {product.stock}
+                          {product.size_stock?.length
+                            ? `Sizes: ${product.size_stock
+                                .map(
+                                  (entry) =>
+                                    `${entry.size} ${entry.stock}`
+                                )
+                                .join(" · ")}`
+                            : product.has_sizes
+                              ? `Shared stock: ${product.stock} (per-size counts not set)`
+                              : `Stock: ${product.stock}`}
                         </p>
                       </div>
                     </div>

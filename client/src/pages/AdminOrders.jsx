@@ -174,10 +174,11 @@ async function changeStatus(order, status) {
                   <div className="admin-order-actions">
                     {next && (
                       <button
+                        type="button"
                         disabled={Boolean(busyId)}
                         onClick={() => changeStatus(order, next)}
                       >
-                        {busyId === order._id
+                        {busyId === orderId
                           ? "Updating..."
                           : `Mark ${next}`}
                       </button>
@@ -185,6 +186,7 @@ async function changeStatus(order, status) {
 
                     {canCancel && (
                       <button
+                        type="button"
                         className="admin-cancel-order"
                         disabled={Boolean(busyId)}
                         onClick={() =>

@@ -91,6 +91,20 @@
   color: #101828;
 }
 
+.checkout-confirmation-secondary {
+  display: inline-block;
+  margin: 18px 12px 0;
+  color: #d3deef;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.checkout-confirmation-secondary:hover {
+  color: #ffcb05;
+}
+
 .checkout-recovery {
   margin: 24px 0;
   padding: 18px 22px;

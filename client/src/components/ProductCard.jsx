@@ -52,7 +52,9 @@ function ProductCard({ product }) {
           <span className="product-card-stock">
             {isOutOfStock
               ? "Unavailable"
-              : `${product.stock} available`}
+              : product.has_sizes
+                ? `${product.stock} available across sizes`
+                : `${product.stock} available`}
           </span>
         </div>
       </div>

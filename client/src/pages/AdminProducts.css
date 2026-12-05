@@ -74,6 +74,7 @@
 }
 
 .admin-product-panel input:not([type="checkbox"]),
+.admin-product-panel select,
 .admin-product-panel textarea {
   width: 100%;
   padding: 12px;
@@ -102,6 +103,7 @@
 }
 
 .admin-product-panel input:focus,
+.admin-product-panel select:focus,
 .admin-product-panel textarea:focus {
   outline: 2px solid #ffcb05;
   outline-offset: 1px;
@@ -111,6 +113,35 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
+}
+
+.admin-size-stock {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid #40516d;
+  border-radius: 8px;
+}
+
+.admin-size-stock legend {
+  padding: 0 6px;
+  color: #f5f7fc;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-product-panel .admin-size-stock label {
+  min-width: 0;
+  margin: 0;
+}
+
+.admin-inventory-note {
+  margin: -4px 0 18px;
+  color: #a9bddb;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .admin-product-panel .admin-checkbox {

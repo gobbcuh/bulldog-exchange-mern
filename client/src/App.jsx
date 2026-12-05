@@ -9,6 +9,7 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import AdminRoute from "./components/AdminRoute";
 import AdminLayout from "./components/AdminLayout";
+import CustomerRoute from "./components/CustomerRoute";
 
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
@@ -17,6 +18,7 @@ import Cart from "./pages/Cart";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Checkout from "./pages/Checkout";
+import CustomerOrders from "./pages/CustomerOrders";
 import AdminProducts from "./pages/AdminProducts";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminOrders from "./pages/AdminOrders";
@@ -33,6 +35,10 @@ function App() {
 
   return (
     <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+
       {!isAdminPage && <Navbar />}
       {!isAdminPage && (
         <aside className="prototype-notice" role="note">
@@ -56,6 +62,10 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/checkout" element={<Checkout />} />
+
+        <Route element={<CustomerRoute />}>
+          <Route path="/orders" element={<CustomerOrders />} />
+        </Route>
 
         <Route element={<AdminRoute />}>
           <Route element={<AdminLayout />}>

@@ -3,11 +3,16 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchProductById } from "../services/products";
 import { useCart } from "../context/CartContext";
+import {
+  getQuantityInCart,
+  getStockForSize,
+  usesSizeInventory,
+} from "../utils/inventory";
 import "./ProductDetails.css";
 
 function ProductDetails() {
   const { id } = useParams();
-  const { addToCart, cartCount } = useCart();
+  const { addToCart, cart, cartCount } = useCart();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -54,6 +59,7 @@ function ProductDetails() {
 
   function handleSizeChange(size) {
     setSelectedSize(size);
+    setQuantity(1);
     setCartFeedback(null);
   }
 
@@ -67,43 +73,73 @@ function ProductDetails() {
       return;
     }
 
+    const stock = selectedSize
+      ? getStockForSize(product, selectedSize)
+      : Number(product.stock);
+    const sizeSpecific = usesSizeInventory(product);
+    const alreadyInCart = getQuantityInCart(
+      cart,
+      product.id,
+      selectedSize,
+      sizeSpecific
+    );
+    const availableToAdd = Math.max(
+      0,
+      stock - alreadyInCart
+    );
+
     setQuantity((current) =>
-      Math.min(product.stock, current + 1)
+      Math.min(availableToAdd, current + 1)
     );
 
     setCartFeedback(null);
   }
 
-  
-function handleAddToCart() {
-  if (!product || product.stock <= 0) {
-    return;
+  function handleAddToCart() {
+    if (!product || Number(product.stock) <= 0) {
+      return;
+    }
+
+    if (
+      product.has_sizes &&
+      product.sizes.length > 0 &&
+      !selectedSize
+    ) {
+      setCartFeedback({
+        success: false,
+        message: "Choose a size before adding this item.",
+      });
+      return;
+    }
+
+    if (
+      selectedSize &&
+      getStockForSize(product, selectedSize) <= 0
+    ) {
+      setCartFeedback({
+        success: false,
+        message: `Size ${selectedSize} is out of stock.`,
+      });
+      return;
+    }
+
+    const result = addToCart(
+      product,
+      quantity,
+      selectedSize
+    );
+
+    setCartFeedback(result);
   }
-
-  if (
-    product.has_sizes &&
-    product.sizes.length > 0 &&
-    !selectedSize
-  ) {
-    setCartFeedback({
-      success: false,
-      message: "Choose a size before adding this item.",
-    });
-    return;
-  }
-
-  const result = addToCart(
-    product,
-    quantity,
-    selectedSize
-  );
-
-  setCartFeedback(result);
-}
 
   if (loading) {
     return (
-      <main className="product-message" aria-live="polite">
+      <main
+        className="product-message"
+        id="main-content"
+        tabIndex="-1"
+        aria-live="polite"
+      >
         <p>Loading product details...</p>
       </main>
     );
@@ -111,7 +147,11 @@ function handleAddToCart() {
 
   if (error || !product) {
     return (
-      <main className="product-message">
+      <main
+        className="product-message"
+        id="main-content"
+        tabIndex="-1"
+      >
         <section
           className="product-message-card"
           role="alert"
@@ -130,17 +170,36 @@ function handleAddToCart() {
     );
   }
 
-  const outOfStock = product.stock <= 0;
-
   const availableSizes = Array.isArray(product.sizes)
     ? product.sizes
     : [];
 
   const needsSize =
     product.has_sizes && availableSizes.length > 0;
+  const sizeSpecific = usesSizeInventory(product);
+  const outOfStock = Number(product.stock) <= 0;
+  const selectedSizeStock = selectedSize
+    ? getStockForSize(product, selectedSize)
+    : Number(product.stock);
+  const quantityInCart = getQuantityInCart(
+    cart,
+    product.id,
+    selectedSize,
+    sizeSpecific
+  );
+  const quantityLimit = Math.max(
+    0,
+    selectedSizeStock - quantityInCart
+  );
+  const selectedSizeOutOfStock =
+    Boolean(selectedSize) && selectedSizeStock <= 0;
 
   return (
-    <div className="product-details-page">
+    <main
+      className="product-details-page"
+      id="main-content"
+      tabIndex="-1"
+    >
       <div className="product-details-container">
         <Link className="product-back-link" to="/shop">
           ← Back to Shop
@@ -183,7 +242,9 @@ function handleAddToCart() {
             <p className="product-details-availability">
               {outOfStock
                 ? "Out of stock"
-                : `${product.stock} items available`}
+                : sizeSpecific
+                  ? `${product.stock} items available across sizes`
+                  : `${product.stock} items available`}
             </p>
 
             {needsSize && (
@@ -191,29 +252,40 @@ function handleAddToCart() {
                 <h2>Select Size</h2>
 
                 <div className="product-size-options">
-                  {availableSizes.map((size) => (
-                    <button
-                      key={size}
-                      type="button"
-                      className={
-                        selectedSize === size
-                          ? "product-size active"
-                          : "product-size"
-                      }
-                      onClick={() =>
-                        handleSizeChange(size)
-                      }
-                      aria-pressed={
-                        selectedSize === size
-                      }
-                    >
-                      {size}
-                    </button>
-                  ))}
+                  {availableSizes.map((size) => {
+                    const sizeOutOfStock =
+                      sizeSpecific &&
+                      getStockForSize(product, size) <= 0;
+
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        className={
+                          `product-size${selectedSize === size ? " active" : ""}`
+                        }
+                        onClick={() =>
+                          handleSizeChange(size)
+                        }
+                        disabled={sizeOutOfStock}
+                        aria-pressed={
+                          selectedSize === size
+                        }
+                      >
+                        {size}
+                        {sizeOutOfStock &&
+                          " (Out of stock)"}
+                      </button>
+                    );
+                  })}
                 </div>
                 <p className="product-size-hint">
                   {selectedSize
-                    ? `Selected size: ${selectedSize}`
+                    ? sizeSpecific
+                      ? selectedSizeOutOfStock
+                        ? `Size ${selectedSize} is out of stock.`
+                        : `Size ${selectedSize}: ${selectedSizeStock} in stock; ${quantityLimit} available to add.`
+                      : `Selected size: ${selectedSize}`
                     : "Choose a size before adding this item."}
                 </p>
               </div>
@@ -240,8 +312,9 @@ function handleAddToCart() {
                   type="button"
                   onClick={handleQuantityIncrease}
                   disabled={
-                    quantity >= product.stock ||
-                    outOfStock
+                    quantity >= quantityLimit ||
+                    outOfStock ||
+                    selectedSizeOutOfStock
                   }
                   aria-label="Increase quantity"
                 >
@@ -254,7 +327,11 @@ function handleAddToCart() {
               className="product-add-button"
               type="button"
               onClick={handleAddToCart}
-              disabled={outOfStock}
+              disabled={
+                outOfStock ||
+                selectedSizeOutOfStock ||
+                (Boolean(selectedSize) && quantityLimit < 1)
+              }
             >
               {outOfStock
                 ? "Out of Stock"
@@ -283,7 +360,7 @@ function handleAddToCart() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
