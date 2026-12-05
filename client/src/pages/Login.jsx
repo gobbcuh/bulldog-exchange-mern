@@ -45,7 +45,12 @@ function Login() {
       if (data.user.role === "admin") {
         navigate("/", { replace: true });
       } else {
-        navigate("/shop", { replace: true });
+        navigate(
+          location.state?.returnTo === "/checkout"
+            ? "/checkout"
+            : "/shop",
+          { replace: true }
+        );
       }
     } catch (err) {
       setError(

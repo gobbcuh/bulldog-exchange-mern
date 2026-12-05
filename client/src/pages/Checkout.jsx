@@ -247,11 +247,143 @@ function Checkout() {
 
   if (!isAuthenticated) {
     return (
-      <section className="checkout-page">
-        <h1>Checkout</h1>
-        <p>Please sign in before placing your order.</p>
-        <Link to="/login">Sign In</Link>
-        <p>Your cart items will remain saved.</p>
+      <section className="checkout-page checkout-auth-page">
+        <div className="checkout-auth-layout">
+          <div className="checkout-auth-panel">
+            <Link className="checkout-auth-back" to="/cart">
+              ← Back to cart
+            </Link>
+
+            <p className="checkout-auth-eyebrow">
+              CHECKOUT
+            </p>
+
+            <h1>
+              {cartCount > 0
+                ? "Sign in to continue"
+                : "Your cart is empty"}
+            </h1>
+
+            <p className="checkout-auth-description">
+              {cartCount > 0
+                ? "Sign in to place your order. The items in your cart will stay saved while you do."
+                : "Add an item to your cart before starting checkout."}
+            </p>
+
+            {cartCount > 0 ? (
+              <>
+                <div className="checkout-auth-actions">
+                  <Link
+                    className="checkout-auth-primary"
+                    to="/login"
+                    state={{ returnTo: "/checkout" }}
+                  >
+                    Sign in to checkout
+                    <span aria-hidden="true">→</span>
+                  </Link>
+
+                  <Link
+                    className="checkout-auth-register"
+                    to="/register"
+                    state={{ returnTo: "/checkout" }}
+                  >
+                    Create an account
+                  </Link>
+                </div>
+
+                <p className="checkout-auth-saved">
+                  Your cart is saved in this browser.
+                </p>
+              </>
+            ) : (
+              <Link
+                className="checkout-auth-primary"
+                to="/shop"
+              >
+                Browse products
+                <span aria-hidden="true">→</span>
+              </Link>
+            )}
+          </div>
+
+          <aside
+            className="checkout-auth-summary"
+            aria-labelledby="checkout-auth-summary-title"
+          >
+            <div className="checkout-auth-summary-heading">
+              <div>
+                <p className="checkout-auth-eyebrow">
+                  YOUR CART
+                </p>
+                <h2 id="checkout-auth-summary-title">
+                  {cartCount} {cartCount === 1 ? "item" : "items"}
+                </h2>
+              </div>
+
+              {cartCount > 0 && (
+                <Link to="/cart">Edit cart</Link>
+              )}
+            </div>
+
+            {cart.length > 0 ? (
+              <>
+                <div className="checkout-auth-items">
+                  {cart.slice(0, 3).map((item) => (
+                    <div
+                      className="checkout-auth-item"
+                      key={item.cartKey}
+                    >
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt=""
+                          className="checkout-auth-item-image"
+                        />
+                      ) : (
+                        <div
+                          className="checkout-auth-item-image checkout-auth-item-placeholder"
+                          aria-hidden="true"
+                        />
+                      )}
+
+                      <div className="checkout-auth-item-info">
+                        <strong>{item.name}</strong>
+                        <span>
+                          {item.size
+                            ? `${item.size} · `
+                            : ""}
+                          Qty {item.quantity}
+                        </span>
+                      </div>
+
+                      <strong className="checkout-auth-item-price">
+                        ₱{formatPrice(item.price * item.quantity)}
+                      </strong>
+                    </div>
+                  ))}
+
+                  {cart.length > 3 && (
+                    <p className="checkout-auth-more-items">
+                      +{cart.length - 3} more{" "}
+                      {cart.length - 3 === 1
+                        ? "item"
+                        : "items"}
+                    </p>
+                  )}
+                </div>
+
+                <div className="checkout-auth-total">
+                  <span>Cart total</span>
+                  <strong>₱{formatPrice(cartTotal)}</strong>
+                </div>
+              </>
+            ) : (
+              <p className="checkout-auth-empty">
+                Your cart is currently empty.
+              </p>
+            )}
+          </aside>
+        </div>
       </section>
     );
   }

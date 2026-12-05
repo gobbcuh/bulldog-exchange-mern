@@ -1,10 +1,15 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { registerUser } from "../services/auth";
 import "./Register.css";
 
 function Register() {
+  const location = useLocation();
   const navigate = useNavigate();
+  const returnTo =
+    location.state?.returnTo === "/checkout"
+      ? "/checkout"
+      : undefined;
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -42,6 +47,7 @@ function Register() {
         state: {
           registrationSuccess:
             "Your account has been created. Sign in to continue.",
+          ...(returnTo ? { returnTo } : {}),
         },
       });
     } catch (err) {
@@ -173,7 +179,13 @@ function Register() {
           </button>
 
           <p className="register-login-link">
-            Already have an account? <Link to="/login">Sign In</Link>
+            Already have an account?{" "}
+            <Link
+              to="/login"
+              state={returnTo ? { returnTo } : undefined}
+            >
+              Sign In
+            </Link>
           </p>
         </form>
       </div>

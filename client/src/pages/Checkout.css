@@ -114,6 +114,225 @@
   margin: 16px 0;
 }
 
+/* Sign-in gate */
+
+.checkout-auth-page {
+  padding-top: 48px;
+}
+
+.checkout-auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  gap: 24px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.checkout-auth-panel,
+.checkout-auth-summary {
+  border: 1px solid #2b3952;
+  border-radius: 14px;
+  background: #172238;
+}
+
+.checkout-auth-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 32px 36px;
+}
+
+.checkout-auth-back,
+.checkout-auth-summary-heading > a {
+  color: #a9bddb;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.checkout-auth-back {
+  margin-bottom: 42px;
+}
+
+.checkout-auth-back:hover,
+.checkout-auth-summary-heading > a:hover {
+  color: #ffcb05;
+}
+
+.checkout-auth-eyebrow {
+  margin: 0 0 10px;
+  color: #ffcb05;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+}
+
+.checkout-auth-panel h1 {
+  margin: 0 0 14px;
+  color: #f5f7fc;
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1.12;
+}
+
+.checkout-auth-description {
+  max-width: 440px;
+  margin: 0;
+  color: #a9bddb;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.checkout-auth-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.checkout-auth-primary {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 20px;
+  border-radius: 7px;
+  background: #ffcb05;
+  color: #101828;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.checkout-auth-primary:hover {
+  background: #ffe064;
+  color: #101828;
+}
+
+.checkout-auth-register {
+  color: #d3deef;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.checkout-auth-register:hover {
+  color: #ffcb05;
+}
+
+.checkout-auth-saved {
+  width: 100%;
+  margin: auto 0 0;
+  padding-top: 24px;
+  color: #a9bddb;
+  font-size: 12px;
+}
+
+.checkout-auth-summary {
+  align-self: stretch;
+  padding: 26px;
+  background: #121b2b;
+}
+
+.checkout-auth-summary-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #2b3952;
+}
+
+.checkout-auth-summary-heading .checkout-auth-eyebrow {
+  margin-bottom: 6px;
+}
+
+.checkout-auth-summary-heading h2 {
+  margin: 0;
+  color: #f5f7fc;
+  font-size: 20px;
+}
+
+.checkout-auth-items {
+  padding: 4px 0;
+}
+
+.checkout-auth-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #253249;
+}
+
+.checkout-auth-item-image {
+  width: 48px;
+  height: 52px;
+  flex: 0 0 48px;
+  border-radius: 5px;
+  background: #202c41;
+  object-fit: cover;
+}
+
+.checkout-auth-item-placeholder {
+  border: 1px solid #2b3952;
+}
+
+.checkout-auth-item-info {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.checkout-auth-item-info strong {
+  overflow: hidden;
+  color: #f5f7fc;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.checkout-auth-item-info span,
+.checkout-auth-more-items {
+  color: #91a2bc;
+  font-size: 12px;
+}
+
+.checkout-auth-item-price {
+  color: #f5f7fc;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.checkout-auth-more-items {
+  margin: 12px 0 2px;
+}
+
+.checkout-auth-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 18px;
+  color: #a9bddb;
+  font-size: 13px;
+}
+
+.checkout-auth-total strong {
+  color: #ffcb05;
+  font-size: 17px;
+}
+
+.checkout-auth-empty {
+  margin: 20px 0 4px;
+  color: #a9bddb;
+  font-size: 14px;
+}
+
 @media (max-width: 600px) {
   .checkout-confirmation {
     margin: 32px auto 60px;
@@ -234,5 +453,38 @@
   .checkout-item,
   .checkout-summary {
     padding: 22px;
+  }
+
+  .checkout-auth-page {
+    padding-top: 28px;
+  }
+
+  .checkout-auth-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .checkout-auth-panel {
+    min-height: 330px;
+    padding: 24px;
+  }
+
+  .checkout-auth-back {
+    margin-bottom: 34px;
+  }
+
+  .checkout-auth-summary {
+    padding: 22px;
+  }
+
+  .checkout-auth-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .checkout-auth-primary {
+    width: 100%;
+    box-sizing: border-box;
   }
 }
