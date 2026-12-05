@@ -12,8 +12,8 @@ function Footer() {
             </a>
 
             <p>
-              The official merchandise store of National University
-              Philippines. Wear your pride.
+              A student-created course prototype for a merchandise
+              storefront.
             </p>
           </div>
 
@@ -25,9 +25,13 @@ function Footer() {
           </div>
 
           <div className="footer-column">
-            <h3>SUPPORT</h3>
-            <p>bulldogexchange@nu.edu.ph</p>
-            <p>National University, Manila</p>
+            <h3>PROJECT NOTICE</h3>
+            <p>
+              This is not an official National University store and
+              is not affiliated with or endorsed by the university.
+              Product images are illustrative and do not represent
+              actual official merchandise.
+            </p>
           </div>
         </div>
 

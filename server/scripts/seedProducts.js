@@ -51,6 +51,7 @@ const products = [
     category: "Accessories",
     price: 350,
     stock: 30,
+    image: "/images/products/cap.jpg",
     description:
       "Adjustable cap with embroidered Bulldog-inspired detailing.",
     has_sizes: false,
@@ -61,6 +62,7 @@ const products = [
     category: "Accessories",
     price: 120,
     stock: 60,
+    image: "/images/products/id-lace.jpg",
     description:
       "University-inspired identification card lanyard.",
     has_sizes: false,
@@ -81,6 +83,7 @@ const products = [
     category: "Drinkware",
     price: 599,
     stock: 20,
+    image: "/images/products/tumbler.jpg",
     description:
       "Reusable stainless steel tumbler with Bulldog Exchange branding.",
     has_sizes: false,
@@ -91,6 +94,7 @@ const products = [
     category: "Stationery",
     price: 149,
     stock: 50,
+    image: "/images/products/spiral-notebook.jpg",
     description:
       "Spiral-bound notebook for classes, notes, and everyday writing.",
     has_sizes: false,
@@ -101,6 +105,7 @@ const products = [
     category: "Stationery",
     price: 99,
     stock: 75,
+    image: "/images/products/sticker-pack.jpg",
     description:
       "Assorted university-inspired stickers for laptops and notebooks.",
     has_sizes: false,
@@ -117,19 +122,46 @@ async function seedProducts() {
     const existingProducts = await Product.find({
       name: { $in: names },
     })
-      .select("name")
+      .select("name image")
       .lean();
 
-    const existingNames = new Set(
-      existingProducts.map((product) => product.name)
+    const existingByName = new Map(
+      existingProducts.map((product) => [
+        product.name,
+        product,
+      ])
     );
 
+    let updatedImages = 0;
+
+    for (const product of products) {
+      const existingProduct = existingByName.get(product.name);
+
+      if (product.image && existingProduct && !existingProduct.image) {
+        const result = await Product.updateOne(
+          {
+            name: product.name,
+            image: { $in: ["", null] },
+          },
+          {
+            $set: { image: product.image },
+          }
+        );
+
+        updatedImages += result.modifiedCount;
+      }
+    }
+
+    const existingNames = new Set(existingByName.keys());
     const newProducts = products.filter(
       (product) => !existingNames.has(product.name)
     );
 
     if (newProducts.length === 0) {
       console.log("All sample products already exist.");
+      if (updatedImages > 0) {
+        console.log(`Added images to ${updatedImages} existing products.`);
+      }
       return;
     }
 
@@ -141,6 +173,10 @@ async function seedProducts() {
     console.log(
       `Inserted ${insertedProducts.length} sample products.`
     );
+
+    if (updatedImages > 0) {
+      console.log(`Added images to ${updatedImages} existing products.`);
+    }
 
     console.log(
       insertedProducts.map((product) => product.name)

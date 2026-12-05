@@ -27,6 +27,19 @@ const formatPrice = (price) =>
     maximumFractionDigits: 2,
   });
 
+function isValidImageReference(value) {
+  if (!value || (value.startsWith("/") && !value.startsWith("//"))) {
+    return true;
+  }
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function AdminProducts() {
   const { token } = useAuth();
 
@@ -125,6 +138,12 @@ function AdminProducts() {
       ) {
         throw new Error(
           "Please enter valid product details."
+        );
+      }
+
+      if (!isValidImageReference(data.image)) {
+        throw new Error(
+          "Enter a local image path or an HTTP(S) image URL."
         );
       }
 
@@ -292,14 +311,14 @@ function AdminProducts() {
             </div>
 
             <label>
-              Image URL
+              Image path or URL
               <input
-                type="url"
+                type="text"
                 value={form.image}
                 onChange={(e) =>
                   updateField("image", e.target.value)
                 }
-                placeholder="https://example.com/image.jpg"
+                placeholder="/images/products/cap.jpg"
               />
             </label>
 

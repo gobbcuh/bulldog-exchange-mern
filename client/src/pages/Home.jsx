@@ -30,7 +30,7 @@ function Home() {
         <img
           className="home-hero-image"
           src="/assets/hero-banner.jpg"
-          alt="National University merchandise"
+          alt="Illustrative university merchandise storefront concept"
         />
 
         <div className="home-hero-overlay" />
@@ -42,12 +42,12 @@ function Home() {
             </p>
 
             <h1 className="home-hero-title">
-              OFFICIAL NU
-              <span>MERCHANDISE STORE</span>
+              MERCHANDISE
+              <span>STORE CONCEPT</span>
             </h1>
 
             <p className="home-hero-description">
-              — Shop premium university merch
+              — A student course prototype
             </p>
 
             <a className="home-hero-button" href="/shop">

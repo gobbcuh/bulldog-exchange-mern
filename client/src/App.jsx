@@ -32,6 +32,15 @@ function App() {
   return (
     <>
       {!isAdminPage && <Navbar />}
+      {!isAdminPage && (
+        <aside className="prototype-notice" role="note">
+          <strong>Course prototype only.</strong>{" "}
+          This is not an official National University store and is
+          not affiliated with or endorsed by the university.
+          Product images are illustrative and do not represent
+          actual official merchandise.
+        </aside>
+      )}
 
       <Routes>
         <Route path="/" element={<Home />} />

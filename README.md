@@ -73,7 +73,7 @@ Run these commands from `server/` after configuring `.env` and starting/connecti
 node scripts/seedProducts.js
 ```
 
-This inserts the sample merchandise if it is not already present; running it again does not duplicate those products.
+This inserts missing sample merchandise and adds the bundled product image paths to existing sample products that do not already have an image. Existing image values are preserved. Product images are served from `client/public/images/products/`.
 
 To create an administrator, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `server/.env`, then run:
 
