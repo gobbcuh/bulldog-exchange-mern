@@ -1,27 +1,47 @@
-
 .admin-shell {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   min-height: 100vh;
   background: #101828;
   color: #f5f7fc;
+  transition: grid-template-columns 180ms ease;
 }
 
 .admin-sidebar {
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  padding: 32px 18px;
+  padding: 28px 18px 22px;
   border-right: 1px solid #30405d;
   background: #172238;
 }
 
+.admin-sidebar-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
 .admin-brand {
-  padding: 0 12px 36px;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
   font-size: 17px;
   font-weight: 900;
 }
 
-.admin-brand > span {
+.admin-brand-name {
+  min-width: 0;
+}
+
+.admin-brand-name > div {
+  white-space: nowrap;
+}
+
+.admin-brand-name > div > span {
   color: #ffcb05;
 }
 
@@ -33,6 +53,43 @@
   letter-spacing: 2px;
 }
 
+.admin-brand-mark {
+  display: none;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #ffcb05;
+  color: #101828;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.admin-sidebar-toggle {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border: 1px solid #40516d;
+  border-radius: 7px;
+  background: transparent;
+  color: #a9bddb;
+  cursor: pointer;
+}
+
+.admin-sidebar-toggle:hover {
+  border-color: #ffcb05;
+  color: #ffcb05;
+}
+
+.admin-sidebar-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
 .admin-navigation {
   display: flex;
   flex-direction: column;
@@ -40,7 +97,11 @@
 }
 
 .admin-navigation a {
-  padding: 14px 16px;
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
   border-radius: 8px;
   color: #a9bddb;
   text-decoration: none;
@@ -53,20 +114,57 @@
   color: #ffcb05;
 }
 
+.admin-navigation a svg,
+.admin-sidebar-footer button svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .admin-sidebar-footer {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  gap: 14px;
   margin-top: auto;
   padding: 24px 12px 0;
+  border-top: 1px solid #30405d;
   color: #a9bddb;
+}
+
+.admin-sidebar-account {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+}
+
+.admin-account-avatar {
+  display: none;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #30405d;
+  color: #ffcb05;
+  font-weight: 800;
+}
+
+.admin-account-details {
+  min-width: 0;
 }
 
 .admin-sidebar-footer p {
   margin: 0 0 5px;
   color: #fff;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .admin-sidebar-footer span {
@@ -74,13 +172,18 @@
 }
 
 .admin-sidebar-footer button {
-  padding: 7px 9px;
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 8px 12px;
   border: 1px solid #40516d;
-  border-radius: 6px;
+  border-radius: 7px;
   background: transparent;
   color: #a9bddb;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -89,6 +192,7 @@
   color: #ffcb05;
 }
 
+.admin-sidebar-toggle:focus-visible,
 .admin-sidebar-footer button:focus-visible,
 .admin-navigation a:focus-visible {
   outline: 2px solid #ffcb05;
@@ -99,17 +203,87 @@
   min-width: 0;
 }
 
+.admin-shell--collapsed {
+  grid-template-columns: 88px minmax(0, 1fr);
+}
+
+.admin-shell--collapsed .admin-sidebar {
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+.admin-shell--collapsed .admin-sidebar-header {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-shell--collapsed .admin-brand-name {
+  display: none;
+}
+
+.admin-shell--collapsed .admin-brand-mark {
+  display: flex;
+}
+
+.admin-shell--collapsed .admin-navigation a {
+  justify-content: center;
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.admin-shell--collapsed .admin-navigation-label,
+.admin-shell--collapsed .admin-account-details,
+.admin-shell--collapsed .admin-sidebar-action-label {
+  display: none;
+}
+
+.admin-shell--collapsed .admin-sidebar-footer {
+  align-items: center;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.admin-shell--collapsed .admin-account-avatar {
+  display: flex;
+}
+
+.admin-shell--collapsed .admin-sidebar-footer button {
+  width: 44px;
+  padding-right: 10px;
+  padding-left: 10px;
+}
+
 @media (max-width: 750px) {
-  .admin-shell {
-    grid-template-columns: 1fr;
+  .admin-shell,
+  .admin-shell--collapsed {
+    grid-template-columns: minmax(0, 1fr);
+    transition: none;
   }
 
-  .admin-sidebar {
+  .admin-sidebar,
+  .admin-shell--collapsed .admin-sidebar {
     padding: 18px;
+    border-right: 0;
+    border-bottom: 1px solid #30405d;
   }
 
-  .admin-brand {
-    padding-bottom: 16px;
+  .admin-sidebar-header,
+  .admin-shell--collapsed .admin-sidebar-header {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+
+  .admin-brand-name,
+  .admin-shell--collapsed .admin-brand-name {
+    display: block;
+  }
+
+  .admin-brand-mark,
+  .admin-shell--collapsed .admin-brand-mark,
+  .admin-sidebar-toggle {
+    display: none;
   }
 
   .admin-navigation {
@@ -117,9 +291,46 @@
     flex-wrap: wrap;
   }
 
-  .admin-sidebar-footer {
+  .admin-navigation a,
+  .admin-shell--collapsed .admin-navigation a {
+    justify-content: flex-start;
+    padding: 12px 14px;
+  }
+
+  .admin-navigation-label,
+  .admin-shell--collapsed .admin-navigation-label {
+    display: inline;
+  }
+
+  .admin-sidebar-footer,
+  .admin-shell--collapsed .admin-sidebar-footer {
+    align-items: stretch;
     margin-top: 16px;
-    padding: 12px 0 0;
-    border-top: 1px solid #30405d;
+    padding: 14px 0 0;
+  }
+
+  .admin-account-details,
+  .admin-shell--collapsed .admin-account-details {
+    display: block;
+  }
+
+  .admin-account-avatar,
+  .admin-shell--collapsed .admin-account-avatar {
+    display: none;
+  }
+
+  .admin-sidebar-action-label,
+  .admin-shell--collapsed .admin-sidebar-action-label {
+    display: inline;
+  }
+
+  .admin-shell--collapsed .admin-sidebar-footer button {
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell {
+    transition: none;
   }
 }
