@@ -1,5 +1,6 @@
 
 const mongoose = require("mongoose");
+const { isNuEmail } = require("../utils/email");
 
 const userSchema = new mongoose.Schema(
   {
@@ -15,6 +16,10 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      validate: {
+        validator: isNuEmail,
+        message: "Email must end with @nu.edu.ph.",
+      },
     },
 
     passwordHash: {

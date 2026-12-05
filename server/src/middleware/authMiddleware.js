@@ -1,6 +1,7 @@
 
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { isNuEmail } = require("../utils/email");
 
 async function protect(req, res, next) {
   try {
@@ -41,6 +42,13 @@ async function protect(req, res, next) {
       return res.status(401).json({
         success: false,
         message: "User no longer exists",
+      });
+    }
+
+    if (!isNuEmail(user.email)) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid authentication credentials",
       });
     }
 

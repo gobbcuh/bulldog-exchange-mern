@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { registerUser } from "../services/auth";
+import { isNuEmail } from "../utils/email";
 import "./Register.css";
 
 function Register() {
@@ -25,6 +26,13 @@ function Register() {
     event.preventDefault();
 
     if (loading) {
+      return;
+    }
+
+    if (!isNuEmail(email)) {
+      setError(
+        "Use your NU email address ending in @nu.edu.ph."
+      );
       return;
     }
 
@@ -98,9 +106,10 @@ function Register() {
             <input
               id="register-email"
               type="email"
-              placeholder="name@example.com"
+              placeholder="name@nu.edu.ph"
               autoComplete="email"
               required
+              aria-describedby="register-email-hint"
               value={email}
               onChange={(event) => {
                 setEmail(event.target.value);
@@ -108,6 +117,9 @@ function Register() {
               }}
               disabled={loading}
             />
+            <small id="register-email-hint">
+              Only NU email addresses ending in @nu.edu.ph are accepted.
+            </small>
           </div>
 
           <div className="register-field">

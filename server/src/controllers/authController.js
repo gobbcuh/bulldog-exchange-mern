@@ -2,6 +2,7 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { isNuEmail } = require("../utils/email");
 
 function publicUser(user) {
   return {
@@ -57,10 +58,11 @@ async function register(req, res) {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    if (!isNuEmail(normalizedEmail)) {
       return res.status(400).json({
         success: false,
-        message: "Invalid email address",
+        message:
+          "Only NU email addresses ending in @nu.edu.ph are accepted",
       });
     }
 
@@ -129,8 +131,17 @@ async function login(req, res) {
       });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!isNuEmail(normalizedEmail)) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+    }
+
     const user = await User.findOne({
-      email: email.trim().toLowerCase(),
+      email: normalizedEmail,
     }).select("+passwordHash");
 
     const validPassword = user

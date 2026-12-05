@@ -31,7 +31,7 @@ Edit `server/.env` and set:
 | `JWT_SECRET` | Yes | A private, random secret used to sign login tokens. |
 | `CLIENT_URL` | Yes | Exact client origin allowed by CORS; use `http://localhost:5173` for the default Vite server. |
 | `PORT` | No | API port; defaults to `5000`. |
-| `ADMIN_EMAIL` | Only for admin setup | Email for the administrator created by the script below. |
+| `ADMIN_EMAIL` | Only for admin setup | NU email ending in `@nu.edu.ph` for the administrator created by the script below. |
 | `ADMIN_PASSWORD` | Only for admin setup | Administrator password; must be 12–128 characters. |
 
 Generate a secret rather than using the example placeholder:
@@ -81,7 +81,7 @@ To create an administrator, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `server/.e
 node scripts/createAdmin.js
 ```
 
-The script creates one admin account and will not overwrite an existing account with that email. Regular registration always creates a customer account, not an administrator. Customers can register at `/register` and review their orders at `/orders`.
+The script creates one admin account and will not overwrite an existing account with that email. Its email must end in `@nu.edu.ph`. Regular registration always creates a customer account, not an administrator; registration and sign-in require an email ending in `@nu.edu.ph`. Existing non-NU accounts are not changed, but cannot sign in or use protected API routes until their email is updated. Customers can register at `/register` and review their orders at `/orders`.
 
 ## Main functionality
 

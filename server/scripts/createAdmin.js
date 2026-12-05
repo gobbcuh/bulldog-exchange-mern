@@ -10,6 +10,7 @@ const bcrypt = require("bcryptjs");
 
 const connectDB = require("../src/config/db");
 const User = require("../src/models/User");
+const { isNuEmail } = require("../src/utils/email");
 
 async function createAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
@@ -19,13 +20,13 @@ async function createAdmin() {
 
   if (
     !email ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    !isNuEmail(email) ||
     !password ||
     password.length < 12 ||
     password.length > 128
   ) {
     throw new Error(
-      "Provide a valid ADMIN_EMAIL and a 12–128 character ADMIN_PASSWORD"
+      "Provide an ADMIN_EMAIL ending in @nu.edu.ph and a 12–128 character ADMIN_PASSWORD"
     );
   }
 

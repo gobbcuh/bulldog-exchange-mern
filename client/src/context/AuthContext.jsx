@@ -1,3 +1,5 @@
+import { isNuEmail } from "../utils/email";
+
 import {
     createContext,
     useCallback,
@@ -69,6 +71,7 @@ function loadSession() {
     if (
       !user ||
       typeof user.id !== "string" ||
+      !isNuEmail(user.email) ||
       !["user", "admin"].includes(user.role)
     ) {
       clearStoredSession();
@@ -92,6 +95,7 @@ export function AuthProvider({ children }) {
       isTokenExpired(token) ||
       !user ||
       typeof user.id !== "string" ||
+      !isNuEmail(user.email) ||
       !["user", "admin"].includes(user.role)
     ) {
       throw new Error("Invalid authentication session.");

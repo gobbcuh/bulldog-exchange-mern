@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/auth";
 import { useAuth } from "../context/AuthContext";
+import { isNuEmail } from "../utils/email";
 import "./Login.css";
 
 function Login() {
@@ -33,6 +34,13 @@ function Login() {
     event.preventDefault();
 
     if (loading) {
+      return;
+    }
+
+    if (!isNuEmail(email)) {
+      setError(
+        "Use your NU email address ending in @nu.edu.ph."
+      );
       return;
     }
 
@@ -100,7 +108,7 @@ function Login() {
             <input
               id="login-email"
               type="email"
-              placeholder="name@example.com"
+              placeholder="name@nu.edu.ph"
               autoComplete="email"
               required
               value={email}
@@ -109,8 +117,13 @@ function Login() {
                 setError("");
               }}
               disabled={loading}
-              aria-describedby={error ? "login-error" : undefined}
+              aria-describedby={
+                error ? "login-error" : "login-email-hint"
+              }
             />
+            <small id="login-email-hint">
+              Use your NU email address ending in @nu.edu.ph.
+            </small>
           </div>
 
           <div className="login-field">

@@ -55,6 +55,11 @@
   font-weight: 600;
 }
 
+.login-field small {
+  color: #91afd3;
+  font-size: 13px;
+}
+
 .login-field input {
   width: 100%;
   min-height: 50px;
