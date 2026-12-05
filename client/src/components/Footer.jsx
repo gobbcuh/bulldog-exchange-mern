@@ -13,8 +13,8 @@ function Footer() {
             </Link>
 
             <p>
-              A student-created course prototype for a merchandise
-              storefront.
+              Find campus-inspired apparel, accessories, and everyday
+              essentials.
             </p>
           </div>
 

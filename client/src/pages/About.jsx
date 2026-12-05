@@ -13,41 +13,38 @@ function About() {
           ← Home
         </Link>
 
-        <p className="about-eyebrow">ABOUT THIS PROJECT</p>
+        <p className="about-eyebrow">ABOUT BULLDOG EXCHANGE</p>
         <h1>
-          Bulldog Exchange
-          <span>Storefront concept</span>
+          Campus gear
+          <span>for every day</span>
         </h1>
 
         <p className="about-intro">
-          A student-built merchandise storefront prototype
-          created for a course lab activity.
+          Explore campus-inspired apparel, accessories, and everyday
+          essentials. Find the details you need, check available options,
+          and keep your favorites together in one place.
         </p>
 
         <div className="about-details">
           <article>
-            <h2>What it demonstrates</h2>
+            <h2>Explore the collection</h2>
             <p>
-              The prototype explores product browsing, cart
-              management, checkout, and basic store
-              administration.
+              Browse apparel, drinkware, stationery, and accessories for
+              campus and beyond.
             </p>
           </article>
 
           <article>
-            <h2>Project status</h2>
+            <h2>Easy to shop</h2>
             <p>
-              This is not an official National University
-              store and is not affiliated with or endorsed
-              by the university. Product images and
-              listings are illustrative and do not
-              represent actual official merchandise.
+              Search or filter by category, review product details, and
+              keep your selections together in your cart.
             </p>
           </article>
         </div>
 
         <Link className="about-shop-link" to="/shop">
-          Browse the catalog <span aria-hidden="true">→</span>
+          Explore the collection <span aria-hidden="true">→</span>
         </Link>
       </div>
     </main>

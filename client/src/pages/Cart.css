@@ -285,8 +285,9 @@
 }
 
 .cart-empty-icon {
-  font-size: 54px;
-  margin-bottom: 20px;
+  display: block;
+  margin: 0 auto 24px;
+  color: #ffcb05;
 }
 
 .cart-empty h2 {

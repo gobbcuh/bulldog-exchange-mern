@@ -43,12 +43,12 @@ function Home() {
             </p>
 
             <h1 className="home-hero-title">
-              Merchandise
-              <span>store concept</span>
+              Campus
+              <span>essentials</span>
             </h1>
 
             <p className="home-hero-description">
-              — A student course prototype
+              Apparel, accessories, and everyday finds for campus life.
             </p>
 
             <Link className="home-hero-button" to="/shop">
