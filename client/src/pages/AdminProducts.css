@@ -191,6 +191,54 @@
 
 .admin-list-heading span {
   color: #a9bddb;
+  font-size: 13px;
+  text-align: right;
+}
+
+.admin-inventory-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 0.75fr);
+  gap: 12px;
+  margin: 20px 0 8px;
+}
+
+.admin-product-panel .admin-inventory-toolbar label {
+  min-width: 0;
+  margin: 0;
+  gap: 8px;
+}
+
+.admin-inventory-toolbar input,
+.admin-inventory-toolbar select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+}
+
+.admin-inventory-toolbar input:focus-visible,
+.admin-inventory-toolbar select:focus-visible {
+  outline: 3px solid #ffcb05;
+  outline-offset: 2px;
+}
+
+.admin-inventory-empty {
+  padding: 18px 0;
+}
+
+.admin-inventory-empty p {
+  color: #a9bddb;
+}
+
+.admin-inventory-empty button {
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #ffcb05;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .admin-product-row {
@@ -274,5 +322,9 @@
 
   .admin-product-panel {
     padding: 20px;
+  }
+
+  .admin-inventory-toolbar {
+    grid-template-columns: 1fr;
   }
 }

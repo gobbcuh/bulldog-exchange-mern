@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -61,6 +61,43 @@ function AdminProducts() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [inventorySearch, setInventorySearch] = useState("");
+  const [inventoryCategory, setInventoryCategory] =
+    useState("all");
+
+  const inventoryCategories = useMemo(
+    () =>
+      [
+        ...new Set(
+          products
+            .map((product) => product.category)
+            .filter(Boolean)
+        ),
+      ].sort((first, second) => first.localeCompare(second)),
+    [products]
+  );
+
+  const visibleProducts = useMemo(() => {
+    const query = inventorySearch.trim().toLowerCase();
+
+    return products.filter((product) => {
+      const matchesCategory =
+        inventoryCategory === "all" ||
+        product.category === inventoryCategory;
+      const searchableText = [
+        product.name,
+        product.category,
+        product.description,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return (
+        matchesCategory &&
+        (!query || searchableText.includes(query))
+      );
+    });
+  }, [products, inventorySearch, inventoryCategory]);
 
   useEffect(() => {
     let active = true;
@@ -610,77 +647,132 @@ function AdminProducts() {
           <div className="admin-product-panel">
             <div className="admin-list-heading">
               <h2>Inventory</h2>
-              <span>{products.length} products</span>
+              <span role="status">
+                Showing {visibleProducts.length} of {products.length}{" "}
+                products
+              </span>
             </div>
 
             {loading ? (
               <p>Loading inventory...</p>
             ) : (
-              <div className="admin-product-list">
-                {products.map((product) => (
-                  <article
-                    className="admin-product-row"
-                    key={product.id}
-                  >
-                    <div className="admin-product-summary">
-                      {product.image ? (
-                        <img
-                          className="admin-product-thumbnail"
-                          src={product.image}
-                          alt=""
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="admin-product-thumbnail admin-product-no-image">
-                          No image
+              <>
+                <div className="admin-inventory-toolbar">
+                  <label htmlFor="admin-inventory-search">
+                    Search inventory
+                    <input
+                      id="admin-inventory-search"
+                      type="search"
+                      value={inventorySearch}
+                      placeholder="Name, category, or description"
+                      onChange={(event) =>
+                        setInventorySearch(event.target.value)
+                      }
+                    />
+                  </label>
+
+                  <label htmlFor="admin-inventory-category">
+                    Filter by category
+                    <select
+                      id="admin-inventory-category"
+                      value={inventoryCategory}
+                      onChange={(event) =>
+                        setInventoryCategory(event.target.value)
+                      }
+                    >
+                      <option value="all">All categories</option>
+                      {inventoryCategories.map((category) => (
+                        <option key={category} value={category}>
+                          {category}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                {visibleProducts.length === 0 ? (
+                  <div className="admin-inventory-empty">
+                    <p>
+                      {products.length === 0
+                        ? "No products available."
+                        : "No products match these filters."}
+                    </p>
+                    {products.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setInventorySearch("");
+                          setInventoryCategory("all");
+                        }}
+                      >
+                        Clear filters
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="admin-product-list">
+                    {visibleProducts.map((product) => (
+                      <article
+                        className="admin-product-row"
+                        key={product.id}
+                      >
+                        <div className="admin-product-summary">
+                          {product.image ? (
+                            <img
+                              className="admin-product-thumbnail"
+                              src={product.image}
+                              alt=""
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="admin-product-thumbnail admin-product-no-image">
+                              No image
+                            </div>
+                          )}
+
+                          <div className="admin-product-copy">
+                            <h3>{product.name}</h3>
+                            <p>{product.category}</p>
+                            <p>
+                              ₱{formatPrice(product.price)}
+                              {" · "}
+                              {product.size_stock?.length
+                                ? `Sizes: ${product.size_stock
+                                    .map(
+                                      (entry) =>
+                                        `${entry.size} ${entry.stock}`
+                                    )
+                                    .join(" · ")}`
+                                : product.has_sizes
+                                  ? `Shared stock: ${product.stock} (per-size counts not set)`
+                                  : `Stock: ${product.stock}`}
+                            </p>
+                          </div>
                         </div>
-                      )}
 
-                      <div className="admin-product-copy">
-                        <h3>{product.name}</h3>
-                        <p>{product.category}</p>
-                        <p>
-                          ₱{formatPrice(product.price)}
-                          {" · "}
-                          {product.size_stock?.length
-                            ? `Sizes: ${product.size_stock
-                                .map(
-                                  (entry) =>
-                                    `${entry.size} ${entry.stock}`
-                                )
-                                .join(" · ")}`
-                            : product.has_sizes
-                              ? `Shared stock: ${product.stock} (per-size counts not set)`
-                              : `Stock: ${product.stock}`}
-                        </p>
-                      </div>
-                    </div>
+                        <div className="admin-row-actions">
+                          <button
+                            type="button"
+                            onClick={() => startEditing(product)}
+                            disabled={busy}
+                          >
+                            Edit
+                          </button>
 
-                    <div className="admin-row-actions">
-                      <button
-                        type="button"
-                        onClick={() => startEditing(product)}
-                        disabled={busy}
-                      >
-                        Edit
-                      </button>
-
-                      <button
-                        type="button"
-                        className="admin-delete-button"
-                        onClick={() => handleDelete(product)}
-                        disabled={busy}
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </article>
-                ))}
-
-                {products.length === 0 && (
-                  <p>No products available.</p>
+                          <button
+                            type="button"
+                            className="admin-delete-button"
+                            onClick={() => handleDelete(product)}
+                            disabled={busy}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
                 )}
-              </div>
+              </>
             )}
           </div>
         </div>
