@@ -39,7 +39,18 @@
   padding: 24px;
   background: #172238;
   border: 1px solid #30405d;
-  border-radius: 14px;
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgb(3 10 24 / 16%);
+}
+
+.admin-stats article {
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-stats article:hover {
+  transform: translateY(-2px);
+  border-color: #40516d;
+  box-shadow: 0 16px 34px rgb(3 10 24 / 22%);
 }
 
 .admin-stats span {
@@ -79,6 +90,14 @@
 
 .admin-section-heading a {
   color: #ffcb05;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-section-heading a:hover {
+  color: #ffe064;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .admin-summary-row {

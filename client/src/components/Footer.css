@@ -1,27 +1,27 @@
 
 .site-footer {
-  border-top: 1px solid #1e293b;
+  border-top: 1px solid #2b3952;
   background: #0f1729;
 }
 
 .footer-container {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 44px 44px 24px;
+  padding: 56px 44px 28px;
 }
 
 .footer-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 48px;
-  padding-bottom: 36px;
+  gap: 56px;
+  padding-bottom: 44px;
 }
 
 .footer-brand {
   color: #f8fafc;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
   text-decoration: none;
 }
 
@@ -34,7 +34,7 @@
 .footer-column a {
   color: #94a3b8;
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
 .footer-about p {
@@ -43,15 +43,15 @@
 }
 
 .footer-column h3 {
-  margin: 0 0 12px;
+  margin: 0 0 16px;
   color: #facc15;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 650;
 }
 
 .footer-column a {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 7px;
   text-decoration: none;
 }
 
@@ -64,8 +64,8 @@
 }
 
 .footer-bottom {
-  border-top: 1px solid #1e293b;
-  padding-top: 24px;
+  border-top: 1px solid #2b3952;
+  padding-top: 20px;
   color: #94a3b8;
   font-size: 12px;
   text-align: center;
@@ -78,6 +78,6 @@
 
   .footer-grid {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 28px;
   }
 }

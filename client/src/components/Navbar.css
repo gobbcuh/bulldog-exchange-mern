@@ -1,12 +1,16 @@
 
 .site-header {
-  background: #0f1729;
-  border-bottom: 1px solid #1e293b;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid rgb(64 81 109 / 55%);
+  background: rgb(15 23 41 / 92%);
+  backdrop-filter: blur(14px);
 }
 
 .navbar {
   max-width: 1440px;
-  min-height: 56px;
+  min-height: 72px;
   margin: 0 auto;
   padding: 0 44px;
   display: flex;
@@ -17,9 +21,9 @@
 
 .navbar-brand {
   color: #ffffff;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.6px;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -31,33 +35,38 @@
 .navbar-links {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 4px;
 }
 
 .navbar-links > a {
-  color: #94a3b8;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #a9bddb;
+  font-size: 13px;
+  font-weight: 600;
   text-decoration: none;
 }
 
 .navbar-links > a:hover,
 .navbar-links > a.active {
-  color: #facc15;
+  background: #172238;
+  color: #ffcb05;
 }
 
 .navbar-links .cart-link {
   position: relative;
   display: flex;
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 10px;
   align-items: center;
   justify-content: center;
   color: #ffffff;
 }
 
 .navbar-links .cart-link.active {
+  background: #172238;
   color: #facc15;
 }
 
@@ -93,9 +102,9 @@
 }
 
 .navbar-sign-in {
-  padding: 8px 12px;
+  padding: 9px 14px !important;
   border: 1px solid #40516d;
-  border-radius: 6px;
+  border-radius: 9px;
   color: #f8fafc !important;
   text-decoration: none;
   white-space: nowrap;
@@ -103,12 +112,13 @@
 
 .navbar-sign-in:hover {
   border-color: #facc15;
+  background: rgb(255 203 5 / 8%);
   color: #facc15 !important;
 }
 
 @media (max-width: 640px) {
   .navbar {
-    padding: 14px 18px;
+    padding: 12px 18px;
     flex-wrap: wrap;
     justify-content: center;
   }
@@ -117,7 +127,11 @@
     width: 100%;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 4px;
+  }
+
+  .navbar-links > a {
+    padding: 9px 10px;
   }
 }
 
@@ -127,22 +141,23 @@
 .navbar-account {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .navbar-logout {
-  padding: 6px 0;
-  border: none;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: transparent;
-  color: #94a3b8;
+  color: #a9bddb;
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .navbar-logout:hover {
+  background: #172238;
   color: #facc15;
 }
 

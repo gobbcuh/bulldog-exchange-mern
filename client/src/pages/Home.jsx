@@ -43,8 +43,8 @@ function Home() {
             </p>
 
             <h1 className="home-hero-title">
-              MERCHANDISE
-              <span>STORE CONCEPT</span>
+              Merchandise
+              <span>store concept</span>
             </h1>
 
             <p className="home-hero-description">

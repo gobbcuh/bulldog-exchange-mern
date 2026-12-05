@@ -13,7 +13,7 @@
   flex-direction: column;
   padding: 28px 18px 22px;
   border-right: 1px solid #30405d;
-  background: #172238;
+  background: linear-gradient(180deg, #172238, #141f33);
 }
 
 .admin-sidebar-header {
@@ -30,7 +30,8 @@
   align-items: center;
   gap: 10px;
   font-size: 17px;
-  font-weight: 900;
+  font-weight: 750;
+  letter-spacing: -0.035em;
 }
 
 .admin-brand-name {
@@ -102,7 +103,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: 8px;
+  border-radius: 9px;
   color: #a9bddb;
   text-decoration: none;
   font-weight: 600;
@@ -110,8 +111,12 @@
 
 .admin-navigation a:hover,
 .admin-navigation a.active {
-  background: #30405d;
+  background: #1d2b45;
   color: #ffcb05;
+}
+
+.admin-navigation a.active {
+  box-shadow: inset 2px 0 #ffcb05;
 }
 
 .admin-navigation a svg,
@@ -179,7 +184,7 @@
   gap: 9px;
   padding: 8px 12px;
   border: 1px solid #40516d;
-  border-radius: 7px;
+  border-radius: 9px;
   background: transparent;
   color: #a9bddb;
   font: inherit;

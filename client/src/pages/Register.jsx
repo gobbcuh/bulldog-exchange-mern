@@ -71,7 +71,7 @@ function Register() {
     >
       <div className="register-container">
         <header className="register-heading">
-          <h1>CREATE YOUR ACCOUNT</h1>
+          <h1>Create your account</h1>
           <p>Join the Bulldog Exchange community</p>
         </header>
 

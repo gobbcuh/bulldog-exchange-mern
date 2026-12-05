@@ -33,7 +33,9 @@
 .about-container h1 {
   margin: 0;
   font-size: clamp(36px, 6vw, 58px);
+  font-weight: 750;
   line-height: 1.08;
+  letter-spacing: -0.055em;
 }
 
 .about-container h1 span {
@@ -59,8 +61,9 @@
 .about-details article {
   padding: 22px;
   border: 1px solid #30405d;
-  border-radius: 10px;
+  border-radius: 14px;
   background: #172238;
+  box-shadow: 0 12px 28px rgb(3 10 24 / 16%);
 }
 
 .about-details h2 {
@@ -79,9 +82,9 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 16px;
-  border-radius: 7px;
+  border-radius: 9px;
   background: #ffcb05;
   color: #101828;
   font-size: 13px;

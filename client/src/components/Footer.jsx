@@ -19,14 +19,14 @@ function Footer() {
           </div>
 
           <div className="footer-column">
-            <h3>QUICK LINKS</h3>
+            <h3>Quick links</h3>
             <Link to="/shop">Shop All</Link>
             <Link to="/about">About Us</Link>
             <Link to="/cart">Cart</Link>
           </div>
 
           <div className="footer-column">
-            <h3>PROJECT NOTICE</h3>
+            <h3>Project notice</h3>
             <p>
               This is not an official National University store and
               is not affiliated with or endorsed by the university.

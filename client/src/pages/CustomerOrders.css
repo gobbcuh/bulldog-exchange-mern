@@ -2,7 +2,7 @@
   width: min(100% - 48px, 1000px);
   min-height: 60vh;
   margin: 0 auto;
-  padding: 56px 0 88px;
+  padding: 60px 0 96px;
   color: #f5f7fc;
 }
 
@@ -27,6 +27,7 @@
 .customer-orders-heading h1 {
   margin: 0;
   font-size: clamp(32px, 5vw, 46px);
+  font-weight: 740;
 }
 
 .customer-orders-heading > div > p:last-child {
@@ -44,7 +45,7 @@
   justify-content: center;
   padding: 0 16px;
   border: 1px solid #40516d;
-  border-radius: 7px;
+  border-radius: 9px;
   color: #f5f7fc;
   font: inherit;
   font-weight: 700;
@@ -65,8 +66,9 @@
 .customer-orders-empty {
   padding: 36px 24px;
   border: 1px solid #2b3952;
-  border-radius: 12px;
+  border-radius: 16px;
   background: #172238;
+  box-shadow: 0 14px 32px rgb(3 10 24 / 16%);
   text-align: center;
 }
 
@@ -94,8 +96,9 @@
 .customer-order-card {
   overflow: hidden;
   border: 1px solid #2b3952;
-  border-radius: 12px;
+  border-radius: 16px;
   background: #172238;
+  box-shadow: 0 12px 28px rgb(3 10 24 / 16%);
 }
 
 .customer-order-header,
@@ -111,7 +114,7 @@
 
 .customer-order-header {
   border-bottom: 1px solid #2b3952;
-  background: #121b2b;
+  background: #141f33;
 }
 
 .customer-order-label {

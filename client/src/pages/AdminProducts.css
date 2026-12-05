@@ -57,6 +57,7 @@
   border: 1px solid #30405d;
   border-radius: 16px;
   background: #172238;
+  box-shadow: 0 14px 32px rgb(3 10 24 / 16%);
 }
 
 .admin-product-panel h2 {
@@ -167,6 +168,18 @@
   cursor: pointer;
 }
 
+.admin-product-panel button:hover:not(:disabled) {
+  background: #ffe064;
+}
+
+.admin-product-panel .admin-secondary-button:hover:not(:disabled) {
+  background: #40516d;
+}
+
+.admin-product-panel .admin-delete-button:hover:not(:disabled) {
+  background: #59353f;
+}
+
 .admin-product-panel button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -248,6 +261,11 @@
   gap: 20px;
   padding: 18px 0;
   border-top: 1px solid #30405d;
+  transition: background-color 160ms ease;
+}
+
+.admin-product-row:hover {
+  background: rgb(29 43 69 / 42%);
 }
 
 .admin-product-summary {
@@ -262,7 +280,7 @@
   width: 64px;
   height: 64px;
   flex: 0 0 64px;
-  border-radius: 6px;
+  border-radius: 9px;
   background: #f8fafc;
   object-fit: contain;
 }

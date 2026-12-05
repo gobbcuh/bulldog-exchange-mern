@@ -218,7 +218,7 @@ function Cart() {
           </Link>
 
           <h1>
-            SHOPPING <span>CART</span>
+            Shopping <span>cart</span>
           </h1>
 
           <p>

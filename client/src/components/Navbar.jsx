@@ -38,7 +38,7 @@ function Navbar() {
               isActive ? "active" : ""
             }
           >
-            HOME
+            Home
           </NavLink>
 
           <NavLink
@@ -47,7 +47,7 @@ function Navbar() {
               isActive ? "active" : ""
             }
           >
-            SHOP
+            Shop
           </NavLink>
 
           <NavLink
@@ -56,7 +56,7 @@ function Navbar() {
               isActive ? "active" : ""
             }
           >
-            ABOUT
+            About
           </NavLink>
 
           {user?.role === "user" && (
@@ -66,7 +66,7 @@ function Navbar() {
                 isActive ? "active" : ""
               }
             >
-              ORDERS
+              Orders
             </NavLink>
           )}
 
@@ -115,7 +115,7 @@ function Navbar() {
                 className="navbar-logout"
                 onClick={handleLogout}
               >
-                LOGOUT
+                Sign out
               </button>
             </div>
           ) : (

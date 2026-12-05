@@ -78,7 +78,7 @@ function Login() {
     >
       <div className="login-container">
         <div className="login-heading">
-          <h1>WELCOME BACK</h1>
+          <h1>Welcome back</h1>
           <p>Sign in to your account</p>
         </div>
 

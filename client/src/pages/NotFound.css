@@ -40,9 +40,10 @@
 }
 
 .not-found-actions a {
-  padding: 12px 16px;
+  min-height: 46px;
+  padding: 12px 17px;
   border: 1px solid #40516d;
-  border-radius: 7px;
+  border-radius: 9px;
   color: #f5f7fc;
   font-size: 13px;
   font-weight: 700;
