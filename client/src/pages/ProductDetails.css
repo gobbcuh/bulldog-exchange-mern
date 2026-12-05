@@ -33,13 +33,13 @@
   overflow: hidden;
   aspect-ratio: 1 / 1;
   border-radius: 10px;
-  background: #202b40;
+  background: #f8fafc;
 }
 
 .product-details-image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .product-details-placeholder {
@@ -112,6 +112,12 @@
   gap: 10px;
 }
 
+.product-size-hint {
+  margin: 10px 0 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
 .product-size {
   min-width: 48px;
   padding: 12px;
@@ -127,6 +133,13 @@
   background: #facc15;
   color: #0f1729;
   font-weight: 700;
+}
+
+.product-size:focus-visible,
+.product-quantity-controls button:focus-visible,
+.product-add-button:focus-visible {
+  outline: 2px solid #facc15;
+  outline-offset: 3px;
 }
 
 .product-quantity-controls {
@@ -172,14 +185,92 @@
   cursor: not-allowed;
 }
 
-.product-cart-note {
+.product-cart-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid #334155;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.product-cart-feedback-success {
+  background: #193c32;
+  color: #b2f5d6;
+}
+
+.product-cart-feedback-error {
+  background: #482d36;
+  color: #ffb4b4;
+}
+
+.product-cart-feedback a {
+  color: #facc15;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.product-cart-count {
+  margin-top: 14px;
   color: #94a3b8;
   font-size: 12px;
-  text-align: center;
 }
 
 .product-message {
-  padding: 60px 44px;
+  display: grid;
+  place-items: center;
+  min-height: 45vh;
+  padding: 48px 24px;
+  color: #cbd5e1;
+  line-height: 1.6;
+}
+
+.product-message-card {
+  max-width: 500px;
+  padding: 32px;
+  border: 1px solid #30405d;
+  border-radius: 12px;
+  background: #172238;
+}
+
+.product-message-eyebrow {
+  margin: 0 0 10px;
+  color: #facc15;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.product-message-card h1 {
+  margin: 0 0 10px;
+  color: #f5f7fc;
+  font-size: clamp(24px, 4vw, 32px);
+}
+
+.product-message-card > p:not(.product-message-eyebrow) {
+  margin: 0;
+  color: #a9bddb;
+}
+
+.product-message-card a {
+  display: inline-flex;
+  margin-top: 20px;
+  padding: 11px 15px;
+  border-radius: 7px;
+  background: #facc15;
+  color: #101828;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.product-message-card a:hover {
+  background: #ffe064;
 }
 
 @media (max-width: 768px) {

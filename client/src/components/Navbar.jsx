@@ -1,13 +1,22 @@
 
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 import "./Navbar.css";
 
 function Navbar() {
   const navigate = useNavigate();
   const { user, isAuthenticated, signOut } = useAuth();
+  const { cart } = useCart();
+  const uniqueCartItems = cart.length;
 
   const initial = user?.name?.trim()?.charAt(0)?.toUpperCase() || "D";
+  const cartLabel =
+    uniqueCartItems > 0
+      ? `Shopping cart, ${uniqueCartItems} different ${
+          uniqueCartItems === 1 ? "item" : "items"
+        }`
+      : "Shopping cart, empty";
 
   function handleLogout() {
     signOut();
@@ -50,10 +59,12 @@ function Navbar() {
             ABOUT
           </NavLink>
 
-          <Link
-            className="cart-link"
+          <NavLink
+            className={({ isActive }) =>
+              isActive ? "cart-link active" : "cart-link"
+            }
             to="/cart"
-            aria-label="Shopping cart"
+            aria-label={cartLabel}
           >
             <svg
               width="22"
@@ -70,7 +81,12 @@ function Navbar() {
               <circle cx="20" cy="21" r="1" />
               <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
             </svg>
-          </Link>
+            {uniqueCartItems > 0 && (
+              <span className="cart-count" aria-hidden="true">
+                {uniqueCartItems > 99 ? "99+" : uniqueCartItems}
+              </span>
+            )}
+          </NavLink>
 
           {isAuthenticated ? (
             <div className="navbar-account">

@@ -322,6 +322,17 @@ function AdminProducts() {
               />
             </label>
 
+            {form.image.trim() &&
+              isValidImageReference(form.image.trim()) && (
+                <div className="admin-image-preview">
+                  <img
+                    src={form.image.trim()}
+                    alt=""
+                  />
+                  <span>Image preview</span>
+                </div>
+              )}
+
             <label>
               Description
               <textarea
@@ -395,14 +406,29 @@ function AdminProducts() {
                     className="admin-product-row"
                     key={product.id}
                   >
-                    <div>
-                      <h3>{product.name}</h3>
-                      <p>{product.category}</p>
-                      <p>
-                        ₱{formatPrice(product.price)}
-                        {" · "}
-                        Stock: {product.stock}
-                      </p>
+                    <div className="admin-product-summary">
+                      {product.image ? (
+                        <img
+                          className="admin-product-thumbnail"
+                          src={product.image}
+                          alt=""
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="admin-product-thumbnail admin-product-no-image">
+                          No image
+                        </div>
+                      )}
+
+                      <div className="admin-product-copy">
+                        <h3>{product.name}</h3>
+                        <p>{product.category}</p>
+                        <p>
+                          ₱{formatPrice(product.price)}
+                          {" · "}
+                          Stock: {product.stock}
+                        </p>
+                      </div>
                     </div>
 
                     <div className="admin-row-actions">

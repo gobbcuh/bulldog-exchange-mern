@@ -20,6 +20,8 @@ import Checkout from "./pages/Checkout";
 import AdminProducts from "./pages/AdminProducts";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminOrders from "./pages/AdminOrders";
+import About from "./pages/About";
+import NotFound from "./pages/NotFound";
 
 import "./App.css";
 
@@ -45,6 +47,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<Shop />} />
+        <Route path="/about" element={<About />} />
         <Route
           path="/products/:id"
           element={<ProductDetails />}
@@ -70,6 +73,7 @@ function App() {
             />
           </Route>
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Routes>
 
       {!isAdminPage && <Footer />}

@@ -92,7 +92,7 @@ function Register() {
             <input
               id="register-email"
               type="email"
-              placeholder="you@nu.edu.ph"
+              placeholder="name@example.com"
               autoComplete="email"
               required
               value={email}

@@ -15,7 +15,7 @@ function ProductDetails() {
 
   const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);
-  const [cartMessage, setCartMessage] = useState("");
+  const [cartFeedback, setCartFeedback] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -26,7 +26,7 @@ function ProductDetails() {
       setProduct(null);
       setSelectedSize("");
       setQuantity(1);
-      setCartMessage("");
+      setCartFeedback(null);
 
       try {
         const data = await fetchProductById(id);
@@ -54,12 +54,12 @@ function ProductDetails() {
 
   function handleSizeChange(size) {
     setSelectedSize(size);
-    setCartMessage("");
+    setCartFeedback(null);
   }
 
   function handleQuantityDecrease() {
     setQuantity((current) => Math.max(1, current - 1));
-    setCartMessage("");
+    setCartFeedback(null);
   }
 
   function handleQuantityIncrease() {
@@ -71,7 +71,7 @@ function ProductDetails() {
       Math.min(product.stock, current + 1)
     );
 
-    setCartMessage("");
+    setCartFeedback(null);
   }
 
   
@@ -85,7 +85,10 @@ function handleAddToCart() {
     product.sizes.length > 0 &&
     !selectedSize
   ) {
-    setCartMessage("Please select a size first.");
+    setCartFeedback({
+      success: false,
+      message: "Choose a size before adding this item.",
+    });
     return;
   }
 
@@ -95,22 +98,35 @@ function handleAddToCart() {
     selectedSize
   );
 
-  setCartMessage(result.message);
+  setCartFeedback(result);
 }
 
   if (loading) {
     return (
-      <p className="product-message">
-        Loading product...
-      </p>
+      <main className="product-message" aria-live="polite">
+        <p>Loading product details...</p>
+      </main>
     );
   }
 
   if (error || !product) {
     return (
-      <p className="product-message" role="alert">
-        {error || "Product not found"}
-      </p>
+      <main className="product-message">
+        <section
+          className="product-message-card"
+          role="alert"
+        >
+          <p className="product-message-eyebrow">
+            PRODUCT UNAVAILABLE
+          </p>
+          <h1>We couldn't find that item.</h1>
+          <p>
+            It may have been removed, or the link may be
+            incorrect.
+          </p>
+          <Link to="/shop">Browse products</Link>
+        </section>
+      </main>
     );
   }
 
@@ -195,6 +211,11 @@ function handleAddToCart() {
                     </button>
                   ))}
                 </div>
+                <p className="product-size-hint">
+                  {selectedSize
+                    ? `Selected size: ${selectedSize}`
+                    : "Choose a size before adding this item."}
+                </p>
               </div>
             )}
 
@@ -240,17 +261,24 @@ function handleAddToCart() {
                 : "Add to Cart"}
             </button>
 
-            {cartMessage && (
-              <p
-                className="product-cart-note"
-                role="status"
+            {cartFeedback && (
+              <div
+                className={
+                  cartFeedback.success
+                    ? "product-cart-feedback product-cart-feedback-success"
+                    : "product-cart-feedback product-cart-feedback-error"
+                }
+                role={cartFeedback.success ? "status" : "alert"}
               >
-                {cartMessage}
-              </p>
+                <span>{cartFeedback.message}</span>
+                {cartFeedback.success && (
+                  <Link to="/cart">View cart</Link>
+                )}
+              </div>
             )}
 
-            <p className="product-cart-note">
-              Items in cart: {cartCount}
+            <p className="product-cart-count">
+              {cartCount} {cartCount === 1 ? "item" : "items"} in cart
             </p>
           </div>
         </div>

@@ -1,4 +1,5 @@
 
+import { Link } from "react-router-dom";
 import "./ProductCard.css";
 
 function ProductCard({ product }) {
@@ -7,8 +8,8 @@ function ProductCard({ product }) {
 
   return (
     <article className="product-card">
-      <a
-        href={`/products/${product.id}`}
+      <Link
+        to={`/products/${product.id}`}
         className="product-card-image-link"
       >
         {product.image ? (
@@ -30,7 +31,7 @@ function ProductCard({ product }) {
             Out of Stock
           </span>
         )}
-      </a>
+      </Link>
 
       <div className="product-card-content">
         <p className="product-card-category">
@@ -38,9 +39,9 @@ function ProductCard({ product }) {
         </p>
 
         <h3 className="product-card-name">
-          <a href={`/products/${product.id}`}>
+          <Link to={`/products/${product.id}`}>
             {product.name}
-          </a>
+          </Link>
         </h3>
 
         <div className="product-card-bottom">

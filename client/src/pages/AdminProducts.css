@@ -84,6 +84,23 @@
   font: inherit;
 }
 
+.admin-image-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -6px 0 18px;
+  color: #a9bddb;
+  font-size: 12px;
+}
+
+.admin-image-preview img {
+  width: 64px;
+  height: 64px;
+  border-radius: 6px;
+  background: #f8fafc;
+  object-fit: contain;
+}
+
 .admin-product-panel input:focus,
 .admin-product-panel textarea:focus {
   outline: 2px solid #ffcb05;
@@ -154,9 +171,40 @@
   border-top: 1px solid #30405d;
 }
 
+.admin-product-summary {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-product-thumbnail {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 6px;
+  background: #f8fafc;
+  object-fit: contain;
+}
+
+.admin-product-no-image {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  color: #a9bddb;
+  font-size: 10px;
+  text-align: center;
+}
+
+.admin-product-copy {
+  min-width: 0;
+}
+
 .admin-product-row h3 {
   margin: 0 0 8px;
   font-size: 17px;
+  overflow-wrap: anywhere;
 }
 
 .admin-product-row p {

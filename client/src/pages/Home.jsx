@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { fetchProducts } from "../services/products";
 import "./Home.css";
 import ProductCard from "../components/ProductCard";
@@ -50,9 +51,9 @@ function Home() {
               — A student course prototype
             </p>
 
-            <a className="home-hero-button" href="/shop">
+            <Link className="home-hero-button" to="/shop">
               Shop Now <span aria-hidden="true">→</span>
-            </a>
+            </Link>
           </div>
         </div>
       </section>
@@ -60,7 +61,7 @@ function Home() {
       <section className="new-items">
         <div className="new-items-heading">
           <h2>New Items</h2>
-          <a href="/shop">View All →</a>
+          <Link to="/shop">View All →</Link>
         </div>
 
         {loading && <p>Loading products...</p>}

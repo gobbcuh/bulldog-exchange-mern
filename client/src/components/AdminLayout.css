@@ -54,6 +54,10 @@
 }
 
 .admin-sidebar-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: auto;
   padding: 24px 12px 0;
   color: #a9bddb;
@@ -67,6 +71,28 @@
 
 .admin-sidebar-footer span {
   font-size: 12px;
+}
+
+.admin-sidebar-footer button {
+  padding: 7px 9px;
+  border: 1px solid #40516d;
+  border-radius: 6px;
+  background: transparent;
+  color: #a9bddb;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.admin-sidebar-footer button:hover {
+  border-color: #ffcb05;
+  color: #ffcb05;
+}
+
+.admin-sidebar-footer button:focus-visible,
+.admin-navigation a:focus-visible {
+  outline: 2px solid #ffcb05;
+  outline-offset: 2px;
 }
 
 .admin-main {
@@ -92,6 +118,8 @@
   }
 
   .admin-sidebar-footer {
-    display: none;
+    margin-top: 16px;
+    padding: 12px 0 0;
+    border-top: 1px solid #30405d;
   }
 }

@@ -1,4 +1,5 @@
 
+import { Link } from "react-router-dom";
 import "./Footer.css";
 
 function Footer() {
@@ -7,9 +8,9 @@ function Footer() {
       <div className="footer-container">
         <div className="footer-grid">
           <div className="footer-about">
-            <a href="/" className="footer-brand">
+            <Link to="/" className="footer-brand">
               <span>BULLDOG</span>EXCHANGE
-            </a>
+            </Link>
 
             <p>
               A student-created course prototype for a merchandise
@@ -19,9 +20,9 @@ function Footer() {
 
           <div className="footer-column">
             <h3>QUICK LINKS</h3>
-            <a href="/shop">Shop All</a>
-            <a href="/about">About Us</a>
-            <a href="/cart">Cart</a>
+            <Link to="/shop">Shop All</Link>
+            <Link to="/about">About Us</Link>
+            <Link to="/cart">Cart</Link>
           </div>
 
           <div className="footer-column">
@@ -36,7 +37,7 @@ function Footer() {
         </div>
 
         <div className="footer-bottom">
-          © 2026 Bulldog Exchange. All rights reserved.
+          © {new Date().getFullYear()} Bulldog Exchange. All rights reserved.
         </div>
       </div>
     </footer>

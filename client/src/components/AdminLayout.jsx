@@ -1,10 +1,16 @@
 
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./AdminLayout.css";
 
 function AdminLayout() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  function handleSignOut() {
+    signOut();
+    navigate("/login", { replace: true });
+  }
 
   return (
     <div className="admin-shell">
@@ -24,11 +30,17 @@ function AdminLayout() {
           <NavLink to="/admin/orders">
             Orders
           </NavLink>
+          <Link to="/">View storefront</Link>
         </nav>
 
         <div className="admin-sidebar-footer">
-          <p>{user?.name || "Administrator"}</p>
-          <span>Admin account</span>
+          <div>
+            <p>{user?.name || "Administrator"}</p>
+            <span>Admin account</span>
+          </div>
+          <button type="button" onClick={handleSignOut}>
+            Sign out
+          </button>
         </div>
       </aside>
 

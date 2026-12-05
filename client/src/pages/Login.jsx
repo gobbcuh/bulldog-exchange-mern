@@ -12,6 +12,14 @@ function Login() {
 
   const registrationSuccess =
     location.state?.registrationSuccess;
+  const returnTo = location.state?.returnTo;
+  const adminReturnTo = [
+    "/admin",
+    "/admin/products",
+    "/admin/orders",
+  ].includes(returnTo)
+    ? returnTo
+    : "/admin";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -43,7 +51,7 @@ function Login() {
       setPassword("");
 
       if (data.user.role === "admin") {
-        navigate("/", { replace: true });
+        navigate(adminReturnTo, { replace: true });
       } else {
         navigate(
           location.state?.returnTo === "/checkout"
@@ -89,7 +97,7 @@ function Login() {
             <input
               id="login-email"
               type="email"
-              placeholder="you@nu.edu.ph"
+              placeholder="name@example.com"
               autoComplete="email"
               required
               value={email}
@@ -140,7 +148,16 @@ function Login() {
 
           <p className="login-signup-link">
             Don't have an account?{" "}
-            <Link to="/register">Sign Up</Link>
+            <Link
+              to="/register"
+              state={
+                returnTo === "/checkout"
+                  ? { returnTo }
+                  : undefined
+              }
+            >
+              Sign Up
+            </Link>
           </p>
         </form>
       </div>
